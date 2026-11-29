@@ -1,6 +1,5 @@
 // Project page behaviour: theme, teaser, sprites, pipeline, gallery, data wall, 3D browser hand-off, lightbox. Plain ES modules, no build step.
 import { initSprites } from "./sprites.js";
-import { initPipeline } from "./pipeline.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -55,17 +54,6 @@ const lazyPoster = (v, url) => { if (v.dataset.near) { v.poster = url; return; }
 // ---- sprites -------------------------------------------------------------------------------------------------------------------------
 initSprites({ manifest: "assets/sprites/sprites.json" }).catch((e) => console.warn(e));
 
-// ---- pipeline (starts when it scrolls into view) -----------------------------------------------------------------------------------
-{
-  const host = $("#pipe");
-  const io = new IntersectionObserver((es) => {
-    if (!es.some((e) => e.isIntersecting)) return;
-    io.disconnect();
-    initPipeline(host, { sprites: "assets/sprites/sprites.json", spriteIds: ["s01", "s03", "s05"] }).catch((e) => console.warn(e));
-  }, { threshold: 0.25 });
-  io.observe(host);
-}
-
 // ---- lightbox + hand-off to the 3D browser -----------------------------------------------------------------------------------------
 const lb = $("#lb");
 $("#lbX").addEventListener("click", () => lb.close());
@@ -81,8 +69,8 @@ function showArm(a) {
   $("#lbBody").innerHTML = `<img src="media/gallery/${a.id}_1024.jpg" alt="${esc(a.name)} in the task scene">
     <div class="info"><h3>${esc(a.name)}</h3><div class="count">${esc(a.sub)}</div>
     ${dl([["Type", KIND[a.kind]], ["Degrees of freedom", a.dof], ["Gripper", a.grip], ["Based on", a.parent_name]])}
-    <button type="button" class="btn" id="to3d">Open in the 3D browser</button></div>`;
-  $("#to3d").addEventListener("click", () => open3d(a.id));
+    ${a.v3d === false ? "" : '<button type="button" class="btn" id="to3d">Open in the 3D browser</button>'}</div>`;
+  if (a.v3d !== false) $("#to3d").addEventListener("click", () => open3d(a.id));
   lb.showModal();
 }
 function showClip(w, task) {
@@ -197,7 +185,7 @@ async function sims() {
     v.dataset.src = t.src; v.dataset.poster = t.poster; v.poster = t.poster;
     if (v.src) { v.src = t.src; if (!reduce) v.play().catch(() => {}); }
     v.setAttribute("aria-label", `Three-panel replay of ${t.arm_name} in MuJoCo, Isaac Sim and Genesis`);
-    cap.innerHTML = `<b>${esc(t.arm_name)}</b> (${esc(tier)}, ${t.dof} DoF). Left to right: ${D.panels.map(esc).join(" · ")}. Each simulator runs its own physics and draws with its own renderer, so the looks differ.`;
+    cap.innerHTML = `<b>${esc(t.arm_name)}</b> (${esc(tier)}, ${t.dof} DoF). ${D.panels.length === 4 ? `Top: ${esc(D.panels[0])} · ${esc(D.panels[1])}. Bottom: ${esc(D.panels[2])} · ${esc(D.panels[3])}` : `Left to right: ${D.panels.map(esc).join(" · ")}`}. Each simulator runs its own physics and draws with its own renderer, so the looks differ.`;
   };
   show(tabs.find((t) => t.default) || tabs[0]);
   bar.addEventListener("click", (e) => {
@@ -210,3 +198,63 @@ async function sims() {
 gallery().catch((e) => { console.warn(e); $("#galGrid").textContent = "The gallery could not be loaded."; });
 sims().catch((e) => console.warn(e));
 wall().catch((e) => { console.warn(e); $("#wallGrid").textContent = "The data wall could not be loaded."; });
+
+// ---- results (round 4): held-out groups, pool policy vs zero-shot agent, contact-free or any success ---------------------------------------
+function wilson(k, n, z = 1.96) {
+  if (!n) return [0, 0];
+  const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return [Math.max(0, (c - h) / d), Math.min(1, (c + h) / d)];
+}
+const pct = (x) => `${Math.round(100 * x)} %`;
+const SER = { policy: "Pool policy", agent: "Gemini agent" };
+async function results() {
+  const R = await (await fetch("data/results.json")).json();
+  const sum = (task, who, key) => R.groups.reduce((a, g) => a + (g[task][who] ? g[task][who][key] : 0), 0);
+  const allRow = (task) => { const o = {}; for (const w of ["policy", "agent"]) if (R.groups[0][task][w]) o[w] = { clean: sum(task, w, "clean"), success: sum(task, w, "success"), n: sum(task, w, "n") }; return o; };
+  const tip = document.createElement("div"); tip.className = "ctip"; tip.setAttribute("role", "tooltip");
+  let metric = "clean";
+  function draw(id, task) {
+    const fig = $(id), plot = $(".plot", fig);
+    const rows = R.groups.map((g) => ({ label: g.label, sub: `${g.arms} arms`, desc: g.desc, s: g[task] })).concat([{ label: "All held-out", sub: `${R.groups.reduce((a, g) => a + g.arms, 0)} arms`, s: allRow(task), all: true }]);
+    plot.innerHTML = rows.map((r) => `<div class="crow${r.all ? " all" : ""}"><div class="clab">${esc(r.label)}<small>${esc(r.sub)}</small></div><div class="ctrack">` +
+      ["policy", "agent"].filter((w) => r.s[w]).map((w) => {
+        const v = r.s[w], k = v[metric], p = k / v.n, [lo, hi] = wilson(k, v.n);
+        const t = `<b>${SER[w]}</b> · ${esc(r.label)}<br>${k} of ${v.n} episodes ${metric === "clean" ? "contact-free" : "succeeded"} (${pct(p)})<br>95 % CI ${pct(lo)}–${pct(hi)}`;
+        return `<div class="cb ${w}"><i class="fill" style="width:calc((100% - 44px) * ${p})"></i><i class="ci" style="left:calc((100% - 44px) * ${lo});width:calc((100% - 44px) * ${hi - lo})"></i>` +
+          `<span class="val" style="left:calc((100% - 44px) * ${hi} + 6px)">${pct(p)}</span><span class="hit" data-tip="${esc(t)}"></span></div>`;
+      }).join("") + "</div></div>").join("") +
+      `<div class="caxis"><span></span><div>${[0, 25, 50, 75, 100].map((x) => `<span style="left:${x}%">${x}</span>`).join("")}</div></div>`;
+    plot.style.setProperty("--n", rows.length);
+    fig.appendChild(tip.cloneNode());
+    const tp = $(".ctip", fig);
+    $$(".hit", plot).forEach((h) => {
+      h.addEventListener("pointerenter", () => { tp.innerHTML = h.dataset.tip; tp.classList.add("on"); });
+      h.addEventListener("pointermove", (e) => { const b = fig.getBoundingClientRect(); const x = Math.min(e.clientX - b.left + 12, b.width - 270); tp.style.left = `${Math.max(8, x)}px`; tp.style.top = `${e.clientY - b.top + 14}px`; });
+      h.addEventListener("pointerleave", () => tp.classList.remove("on"));
+    });
+  }
+  function table() {
+    const head = "<tr><th>Group</th><th>Arms</th><th>Pick and place: pool policy</th><th>Pick and place: agent</th><th>Open drawer: agent</th></tr>";
+    const cell = (v) => v ? `${v[metric]}/${v.n} (${pct(v[metric] / v.n)})` : "–";
+    const body = R.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.arms}</td><td>${cell(g.pick.policy)}</td><td>${cell(g.pick.agent)}</td><td>${cell(g.drawer.agent)}</td></tr>`).join("");
+    const a = allRow("pick"), d = allRow("drawer");
+    $("#resTable").innerHTML = `<table>${head}${body}<tr><td><b>All held-out</b></td><td>${R.groups.reduce((x, g) => x + g.arms, 0)}</td><td>${cell(a.policy)}</td><td>${cell(a.agent)}</td><td>${cell(d.agent)}</td></tr>` +
+      `<tr><td>Training arms (11 tested)</td><td>11</td><td>${cell(R.train_seen)}</td><td>–</td><td>–</td></tr></table>`;
+  }
+  function all() { draw("#chPick", "pick"); draw("#chDrawer", "drawer"); table(); }
+  $$(".res-bar .seg").forEach((b) => b.addEventListener("click", () => {
+    metric = b.dataset.metric;
+    $$(".res-bar .seg").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+    $$(".chart .ctip").forEach((x) => x.remove());
+    all();
+  }));
+  all();
+  $("#ownArm").innerHTML = R.own_arm.map((o) => `<div class="own-card"><h4>${esc(o.arm)}</h4><p>Pick and place, ${o.n} episodes. ${esc(o.role)}</p>` +
+    [["single", "Policy trained on this arm only", o.single], ["pool", "Pool policy", o.pool], ["oracle", "Scripted expert (reference)", o.oracle]]
+      .map(([c, l, k]) => `<div class="own-row ${c}"><span>${l}</span><span class="t"><i style="width:${100 * k / o.n}%"></i></span><span class="n">${k}/${o.n}</span></div>`).join("") + "</div>").join("");
+  const a = allRow("pick"), d = allRow("drawer"), p4 = R.groups.find((g) => g.id === "P4");
+  const K = { pol_all: pct(a.policy.clean / a.policy.n), pol_seen: pct(R.train_seen.clean / R.train_seen.n), pol_p4: pct(p4.pick.policy.clean / p4.pick.policy.n),
+    ag_p4: pct(p4.pick.agent.clean / p4.pick.agent.n), ag_dr_any: pct(d.agent.success / d.agent.n), ag_dr_clean: pct(d.agent.clean / d.agent.n) };
+  $$("#resFind [data-k]").forEach((s) => { s.textContent = K[s.dataset.k]; });
+}
+results().catch((e) => console.warn("results", e));
