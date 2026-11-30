@@ -158,6 +158,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; text-align:
 .p6 svg .acc, .p6 svg .acc circle { stroke: var(--accent); }
 .p6 svg .gate, .p6 svg .gate circle { stroke: var(--s-agent); }
 .p6 svg ellipse { fill: var(--card); }
+.p6 svg .fillcard { fill: var(--card); }
 .p6 svg .badfill, .p6 svg circle.badfill { fill: var(--bad); stroke: none; }
 .p6 svg .tiny text { font: 600 10px "Inter", sans-serif; fill: var(--muted); stroke: none; }
 .p6 svg .tiny.sm text { font-size: 8.5px; }
