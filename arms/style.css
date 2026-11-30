@@ -154,19 +154,21 @@ body.embed .stagewrap { height: 100%; }
 body.embed .stage { border-radius: 0; border: 0; }
 
 /* ------------------------------------------------ narrow screens */
+/* 761-1180 px (also the project page's iframe, ~1090 px): keep three columns so the 3D view stays in sight while the joint panel scrolls
+   on its own (user 11-29 ~19:00: posing a lower joint scrolled the view away). */
 @media (max-width: 1180px) {
-  .viewer { grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: auto; }
-  .stagewrap { grid-column: 2; height: min(70vh, 640px); }
-  .side { grid-row: 1 / span 2; max-height: calc(min(70vh, 640px) + 300px); }
-  .panel { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow: visible; }
+  .viewer { grid-template-columns: 200px minmax(0, 1fr) 250px; gap: 10px; }
+  .side { padding: 10px; }
 }
 @media (max-width: 760px) {
   .page { padding: 14px 16px 24px; gap: 12px; }
   .head h1 { font-size: 22px; }
   .lede { font-size: 13px; }
   .viewer { display: flex; flex-direction: column; height: auto; min-height: 0; gap: 12px; }
-  .stagewrap { order: 1; height: auto; }
-  .stage { flex: none; height: min(64vh, 480px); }
+  .stagewrap { order: 1; height: auto; position: sticky; top: 0; z-index: 5; background: var(--bg); padding-bottom: 6px; }
+  .stage { flex: none; height: min(46vh, 420px); }
+  body.embed .stagewrap { position: static; padding: 0; height: 100%; }
+  body.embed .stage { height: 100%; }
   .panel { order: 2; display: flex; overflow: visible; }
   .side { order: 3; max-height: 70vh; }
   .ov.top { top: 8px; left: 8px; right: 8px; gap: 6px; }

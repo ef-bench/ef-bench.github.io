@@ -180,21 +180,29 @@
 <section class="sec reveal" id="results">
   <div class="wrap">
     <h2>Preliminary results</h2>
-    <p class="lead">47 held-out arms in six groups, 10 episodes per arm. A success counts only if it is contact-free: no arm–table collision and no touched distractor.</p>
+    <p class="lead">We test on 47 arms kept out of training, in six groups, with 10 episodes per arm. An episode counts as a success only if the task is done without unwanted contact, such as the arm hitting the table or touching another cylinder.</p>
+
+    <h3 class="res-h3">How we chose the held-out arms</h3>
+    <p class="hold-lead">Each group asks a different question about what a policy must handle on a new arm. For each group, we also remove from training any arm that would give the answer away.</p>
+    <div class="hold">
+      <div><b><i>P1</i>Unseen product line</b><p><em>Held out:</em> all 6 ABB and Stäubli arms (IRB 120, IRB 1200, CRB 15000, TX60, TX90, TX2-90).</p><p><em>Why:</em> this is closest to someone bringing a robot from a maker the pool has never seen. No arm from either maker, real or generated, is in training.</p></div>
+      <div><b><i>P2</i>Variant of a training arm</b><p><em>Held out:</em> 6 generated variants of Yam, Sawyer, ViperX 300 S, WidowX AI, Rizon 4 and ARX L5, with one DoF more, one fewer, or the same DoF and new link lengths.</p><p><em>Why:</em> it tests the generator itself. The parent arm stays in training, so the question is whether a generated variant is close enough to its parent to benefit.</p></div>
+      <div><b><i>P3</i>Unseen generated style</b><p><em>Held out:</em> all 7 arms of the "medical" style, 4 to 7 DoF.</p><p><em>Why:</em> the generator makes arms in 11 styles. Training sees the other 10, so this asks whether generated variety carries over to a look and build never seen.</p></div>
+      <div><b><i>P4</i>One factor changed</b><p><em>Held out:</em> 20 copies of Panda, FR3, iiwa 14, Lite 6, UR5e and xArm 7, each with only its colour, gripper, DoF or link layout changed.</p><p><em>Why:</em> the other groups change many things at once. Here the unchanged parent is in training, so a drop points to the one factor that changed.</p></div>
+      <div><b><i>P5</i>Unseen family member</b><p><em>Held out:</em> UR10e, KUKA LBR iisy 11, Doosan M1013, Motoman GP7 and RealMan RM75.</p><p><em>Why:</em> siblings from the same product family are in training, in other sizes. This is a smaller step than P1. UR10 and the generated UR10e variants are left out, since they would leak UR10e.</p></div>
+      <div><b><i>P6</i>Unseen gripper</b><p><em>Held out:</em> Kinova Jaco 6-DoF, RealMan GEN72 and xArm 5, each with the AgileX Piper gripper.</p><p><em>Why:</em> the arm families are in training but no training arm has this gripper. It isolates a new gripper shape from a new arm. The Piper arm itself is left out.</p></div>
+    </div>
+
+    <h3 class="res-h3">Success on held-out arms</h3>
     <div class="res-who">
       <div><i class="sw sw-policy"></i><b>Pool policy</b><span>π0.5 fine-tuned on pick-and-place demonstrations from 199 training arms. Never sees the held-out arms.</span></div>
-      <div><i class="sw sw-agent"></i><b>Gemini agent</b><span>Zero-shot. Gets camera images, the arm's gripper and camera geometry, and outputs end-effector poses.</span></div>
-    </div>
-    <div class="res-bar" role="group" aria-label="Success definition">
-      <span class="res-bar-l">Count</span>
-      <button type="button" class="seg on" data-metric="clean" aria-pressed="true">Contact-free success</button>
-      <button type="button" class="seg" data-metric="success" aria-pressed="false">Any success</button>
+      <div><i class="sw sw-agent"></i><b>Gemini agent</b><span>Zero-shot, set up as in <a href="https://research.nvidia.com/labs/srl/projects/astranomy/" target="_blank" rel="noopener">Astranomy</a>. Gets camera images, the arm's gripper and camera geometry, and outputs end-effector poses.</span></div>
     </div>
     <div class="res-grid">
-      <figure class="chart" id="chPick"><figcaption><b>Pick and place</b><span>Held-out arms, % of episodes</span></figcaption><div class="plot"></div></figure>
-      <figure class="chart" id="chDrawer"><figcaption><b>Open drawer</b><span>Held-out arms, % of episodes. The pool policy for this task is still training.</span></figcaption><div class="plot"></div></figure>
+      <figure class="chart" id="chPick"><figcaption><b>Pick and place</b><span>Successful episodes per group</span></figcaption><div class="plot"></div></figure>
+      <figure class="chart" id="chDrawer"><figcaption><b>Open drawer</b><span>Successful episodes per group. The pool policy for this task is still training.</span></figcaption><div class="plot"></div></figure>
     </div>
-    <p class="res-note">Whiskers: 95 % Wilson intervals. At 10 episodes per arm, a group of 60 episodes resolves differences of about 15 points.</p>
+    <p class="res-note">Whiskers: Wilson confidence intervals. With 60 episodes in a group, only gaps of about 9 episodes or more are clear.</p>
     <details class="res-table"><summary>Show as table</summary><div id="resTable"></div></details>
 
     <h3 class="res-h3">Training on the pool beats training on the arm itself</h3>
@@ -202,10 +210,10 @@
 
     <h3 class="res-h3">What we read from it so far</h3>
     <ul class="findings" id="resFind">
-      <li><b>The pool policy controls arms it has never seen.</b> It succeeds in <span data-k="pol_all"></span> of held-out pick-and-place episodes, close to the <span data-k="pol_seen"></span> it reaches on 11 of its training arms.</li>
+      <li><b>The pool policy controls arms it has never seen.</b> It succeeds in <span data-k="pol_all"></span> held-out pick-and-place episodes. On 11 of its own training arms it succeeds in <span data-k="pol_seen"></span>.</li>
       <li><b>Pool training helps more than arm-specific data.</b> A policy trained only on the ABB IRB 120's own demonstrations succeeds 3 of 10 times. The pool policy, which never saw that arm, succeeds 9 of 10 times. This mixes two effects: more arm variety and more data.</li>
-      <li><b>One-factor edits of a training arm are the hardest group for both.</b> The pool policy reaches <span data-k="pol_p4"></span> there, the agent <span data-k="ag_p4"></span>. The policy's worst arms are Lite 6 edits: changed DoF 0 of 10, changed link layout 3 of 10. Its failures there are mostly dropped objects and missed grasps, not collisions.</li>
-      <li><b>The zero-shot agent often finishes the task, but not cleanly.</b> It opens the drawer in <span data-k="ag_dr_any"></span> of episodes, yet only <span data-k="ag_dr_clean"></span> without touching the table or the distractor.</li>
+      <li><b>One-factor edits of a training arm are the hardest group for both.</b> The pool policy succeeds in <span data-k="pol_p4"></span> episodes there, the agent in <span data-k="ag_p4"></span>. The policy's worst arms are Lite 6 edits: changed DoF 0 of 10, changed link layout 3 of 10. Its failures there are mostly dropped objects and missed grasps, not collisions.</li>
+      <li><b>The zero-shot agent fails mostly through contact.</b> In pick and place, <span data-k="ag_contact"></span> of its failed episodes hit the table or touch another cylinder. It does better on the drawer: <span data-k="ag_dr"></span> successes.</li>
     </ul>
     <p class="res-note">Preliminary: one training run, one seed set. The drawer task policy and more held-out analyses follow.</p>
   </div>
@@ -224,7 +232,7 @@
 </section>
 </main>
 
-<footer class="foot"><div class="wrap">SPARK Lab, University of Utah</div></footer>
+<footer class="foot"><div class="wrap">SPARK Lab, University of Utah<br>Website design inspired by <a href="https://eigendexplore.github.io/" target="_blank" rel="noopener">eigendexplore.github.io</a></div></footer>
 
 <dialog id="lb" class="lb" aria-label="Arm details">
   <button type="button" class="lb-x" id="lbX" aria-label="Close">×</button>
