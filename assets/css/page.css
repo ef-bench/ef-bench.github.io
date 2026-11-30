@@ -162,6 +162,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; text-align:
 .p6 svg .badfill, .p6 svg circle.badfill { fill: var(--bad); stroke: none; }
 .p6 svg .tiny text { font: 600 10px "Inter", sans-serif; fill: var(--muted); stroke: none; }
 .p6 svg .tiny.sm text { font-size: 8.5px; }
+.p6 svg .tiny.acclab text { fill: var(--accent); font-size: 9px; }
 .gates { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
 .gates li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; }
 .gates svg { stroke-width: 2.4; }

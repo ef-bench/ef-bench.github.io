@@ -81,11 +81,10 @@
     <ol class="p6" aria-label="Pipeline from design space to analysis">
       <li><h3><b>1</b> Design space</h3>
         <svg viewBox="0 0 120 62" aria-hidden="true">
-          <g class="tiny sm"><text x="2" y="13">DoF</text><text x="2" y="33">axes</text><text x="2" y="53">links</text></g>
-          <path class="thin" d="M36 10h80M36 30h80M36 50h80"/>
-          <g class="tiny sm"><text x="36" y="21">4</text><text x="116" y="21" text-anchor="end">7</text></g>
-          <path class="acc thin2" d="M36 10h50M50 30h44M44 50h58"/>
-          <circle class="fillacc" cx="86" cy="10" r="3.6"/><circle class="fillacc" cx="50" cy="30" r="3.6"/><circle class="fillacc" cx="94" cy="30" r="3.6"/><circle class="fillacc" cx="44" cy="50" r="3.6"/><circle class="fillacc" cx="102" cy="50" r="3.6"/>
+          <path d="M6 57h24M18 57V35L49 19L76 31"/><path d="M80 33l6 3M86 36l-1 7M86 36l6 4"/>
+          <circle cx="18" cy="35" r="2.8"/><circle cx="49" cy="19" r="3.4"/><circle class="fillink" cx="49" cy="19" r="1.1"/><circle cx="76" cy="31" r="2.8"/>
+          <g class="acc"><path class="thin" d="M13.8 28.2L44.8 12.2M12.5 25.5l2.6 5.2M43.5 9.5l2.6 5.2"/><path class="thin" d="M55 12a9 9 0 0 1 2 12M57 24l-3.2-.6M57 24l.4-3.2"/></g>
+          <g class="tiny acclab"><text x="12" y="13">length</text><text x="60" y="15">axis</text><text x="96" y="58" text-anchor="middle">4–7 joints</text></g>
         </svg>
         <p>Ranges for DoF, joint-axis pattern, link lengths, joint limits and payload.</p><span class="p6n">Real grippers and skins</span></li>
       <li><h3><b>2</b> Generate</h3>
@@ -97,7 +96,7 @@
           <g class="gate" transform="translate(-2 0)"><path d="M90 52h12M96 52V34l9-6l5 6M106 37h8M106 37v5M114 37v5"/><circle cx="96" cy="44" r="2.2"/><circle cx="96" cy="34" r="2.2"/><circle cx="105" cy="28" r="2.2"/></g>
           <g class="tiny sm"><text x="38" y="61" text-anchor="middle">4 DoF</text><text x="69" y="61" text-anchor="middle">7 DoF</text><text x="101" y="61" text-anchor="middle">6 DoF</text></g>
         </svg>
-        <p>Three routes. New chains are sampled from these ranges, 4 to 7 DoF. Real arms also enter as variants and as themselves.</p><span class="p6n">107 new designs<br>70 variants<br>77 real arms</span></li>
+        <p>Three routes. New chains are sampled from these ranges, 4 to 7 DoF. Real arms also enter as variants.</p><span class="p6n">107 new designs<br>70 variants<br>77 real arms</span></li>
       <li class="cert"><h3><b>3</b> Certify</h3>
         <ul class="gates">
           <li><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M15 21h18"/><rect class="fillink" x="5" y="14" width="10" height="14" rx="2.5"/><rect class="fillink" x="33" y="14" width="10" height="14" rx="2.5"/><path class="bad dash thin2" d="M1 21h46"/><path class="bad thin2" d="M4.5 9a6 4 0 0 1 11 0M15.5 9l-2.8-.4M15.5 9l.6-2.7M32.5 9a6 4 0 0 1 11 0M43.5 9l-2.8-.4M43.5 9l.6-2.7"/></svg><span><b>L1 Kinematics</b>Two joints share one axis, so a direction of motion is lost</span></li>
