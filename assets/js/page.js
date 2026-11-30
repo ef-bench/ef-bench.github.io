@@ -58,7 +58,7 @@ initSprites({ manifest: "assets/sprites/sprites.json" }).catch((e) => console.wa
 const lb = $("#lb");
 $("#lbX").addEventListener("click", () => lb.close());
 lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
-lb.addEventListener("close", () => { const v = $("video", lb); if (v) v.pause(); $("#lbBody").innerHTML = ""; });
+lb.addEventListener("close", () => { const v = $("video", lb); if (v) v.pause(); $("#lbBody").innerHTML = ""; $("#lbBody").className = "lb-body"; });
 function open3d(id) {
   lb.close();
   load3d(id);
@@ -81,6 +81,39 @@ function showClip(w, task) {
   $("#to3d").addEventListener("click", () => open3d(w.id));
   lb.showModal();
 }
+
+// ---- filter examples (user 11-29 ~19:55): each Certify layer opens a real arm built to fail it (negative control, src/feas/v0/broken.py),
+// put through the filter's own code (gen/page/filterex/render_examples.py). Numbers from outputs/gen/2026-11-29_filter_examples/L*.json.
+const FX = {
+  L1: { v: true, h: "L1 Kinematics: two joints on one axis",
+    p: "A generated 6-DoF arm, broken on purpose: joint 3 was moved onto the axis of joint 2 (red line). Turning joint 2 (red beads) or joint 3 (blue beads) moves the hand along the same path, so the arm has lost one direction of motion.",
+    k: [["Test", "Jacobian full rank in at least 95% of 200 random poses"], ["This arm", "full rank in 0 of 200"]] },
+  L2: { v: false, h: "L2 Mount & home: links collide at the home pose",
+    p: "A Franka Panda whose home pose was replaced by a self-colliding one. The hand (orange) sits 4.7 cm inside the first link (red). Every other part is drawn see-through.",
+    k: [["Test", "no self or table contact deeper than 1 mm at home"], ["This arm", "5 contacts, deepest 47 mm"]] },
+  L3: { v: false, h: "L3 Reach: too few grasp poses on the table",
+    p: "Each dot is a grasp spot, scaled to the arm's reach and tried with 6 hand orientations. Green: 3 or more orientations reachable. Amber: 1 or 2. Red: none. The broken arm has every link shrunk to 15% while the hand keeps its full size (inset), so no spot is green.",
+    k: [["Test", "at least 20% of 360 grasp poses reachable"], ["Healthy panda", "37%, pass"], ["This arm", "11%, fail"]] },
+  L4: { v: true, h: "L4 Actuators: the motors cannot carry the arm",
+    p: "The same Panda with every arm motor limited to 5% of its torque. The filter moves the arm to a task pose while it carries a 0.5 kg object (green beads: planned hand path, red: actual). The healthy Panda tracks within 1 mm. The weak one cannot hold itself up.",
+    k: [["Test", "tracking error under 2 cm, gravity torque under the motor limit"], ["Healthy panda", "1 mm, 0.66 of the limit"], ["This arm", "1.03 m, 13 times the limit"]] },
+  L5: { v: true, h: "L5 Grasp in sim: the object slips at lift",
+    p: "The same Panda with its grip force cut from 100 N to 1 N. The filter closes the fingers on a 4.8 cm, 0.2 kg box in physics and lifts. The healthy Panda lifts the box 15 cm. The weak grip touches both sides of the box but leaves it on the table.",
+    k: [["Test", "box rises at least 10 cm and moves under 2 cm in the hand"], ["Healthy panda", "15 cm, pass"], ["This arm", "0 cm, fail"]] },
+};
+function showFx(id) {
+  const f = FX[id];
+  const m = `media/filter/${id}`;
+  $("#lbBody").className = "lb-body fx";
+  $("#lbBody").innerHTML = (f.v ? `<video src="${m}.mp4" poster="${m}.jpg" autoplay muted loop playsinline controls></video>` : `<img src="${m}.jpg" alt="${esc(f.h)}">`) +
+    `<div class="info"><h3>${esc(f.h)}</h3><p>${esc(f.p)}</p><div class="fxk">${f.k.map(([a, b]) => `<span><b>${esc(a)}:</b> ${esc(b)}</span>`).join("")}</div>` +
+    `<p>Arms built to fail one layer on purpose. All 19 such arms fail at the layer they were built for.</p></div>`;
+  lb.showModal();
+}
+$$(".gates li[data-fx]").forEach((li) => {
+  li.addEventListener("click", () => showFx(li.dataset.fx));
+  li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showFx(li.dataset.fx); } });
+});
 
 // ---- 3D browser: a Cycles still first, the viewer (three.js + GLB) loads behind it and fades in when ready -----------------------------------
 const box3d = $("#frame3d"), view3d = $("#viewer"), still3d = $("#still3dImg"), txt3d = $("#still3dTxt");
