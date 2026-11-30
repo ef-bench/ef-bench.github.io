@@ -58,7 +58,7 @@
       <div><b>3</b><span>simulators</span></div>
     </div>
     <ol class="steps">
-      <li><b>Generate.</b> New arms with new kinematics, grippers and visual skins. 107 are new designs sampled from ranges fitted to real arms, 70 are variants of real arms and 77 are real arms.</li>
+      <li><b>Generate.</b> New arms with new kinematics, grippers and visual skins. 107 are new designs sampled from a kinematic design space, 70 are variants of real arms and 77 are real arms.</li>
       <li><b>Certify.</b> A five-layer filter rejects arms that could not work. Only surviving arms collect data.</li>
       <li><b>Collect &amp; benchmark.</b> Scripted programs collect demonstrations on every arm in MuJoCo. Sampled demonstrations replayed in Isaac Sim and Genesis still succeed. Held-out arms form the test set.</li>
       <li><b>Analyze.</b> We train policies on one arm or on the pool and measure how well they control arms they never saw.</li>
@@ -81,15 +81,13 @@
     <ol class="p6" aria-label="Pipeline from design space to analysis">
       <li><h3><b>1</b> Design space</h3>
         <svg viewBox="0 0 120 62" aria-hidden="true">
-          <g class="fillink" style="opacity:.22"><rect x="4" y="40" width="6" height="8" rx="1"/><rect x="11" y="30" width="6" height="18" rx="1"/><rect x="18" y="19" width="6" height="29" rx="1"/><rect x="25" y="24" width="6" height="24" rx="1"/><rect x="32" y="34" width="6" height="14" rx="1"/><rect x="39" y="42" width="6" height="6" rx="1"/></g>
-          <path class="thin" d="M2 48h45"/><path class="acc thin2" d="M2 47C11 46 14 17 21 17S33 45 47 47"/>
-          <path class="thin dash" d="M64 8v26"/><circle cx="64" cy="21" r="6"/>
-          <path d="M77 32l12-14"/><circle cx="77" cy="32" r="2.2"/><circle cx="89" cy="18" r="2.2"/>
-          <path d="M109 10v8M102 18h14M102 18v11M116 18v11"/>
-          <circle class="fillink" cx="76" cy="45" r="3.6"/><circle class="skinfill" cx="88" cy="45" r="3.6"/><circle class="fillgate" cx="100" cy="45" r="3.6"/>
-          <g class="tiny sm"><text x="24" y="61" text-anchor="middle">ranges</text><text x="89" y="61" text-anchor="middle">parts &amp; skins</text></g>
+          <g class="tiny sm"><text x="2" y="13">DoF</text><text x="2" y="33">axes</text><text x="2" y="53">links</text></g>
+          <path class="thin" d="M36 10h80M36 30h80M36 50h80"/>
+          <g class="tiny sm"><text x="36" y="21">4</text><text x="116" y="21" text-anchor="end">7</text></g>
+          <path class="acc thin2" d="M36 10h50M50 30h44M44 50h58"/>
+          <circle class="fillacc" cx="86" cy="10" r="3.6"/><circle class="fillacc" cx="50" cy="30" r="3.6"/><circle class="fillacc" cx="94" cy="30" r="3.6"/><circle class="fillacc" cx="44" cy="50" r="3.6"/><circle class="fillacc" cx="102" cy="50" r="3.6"/>
         </svg>
-        <p>Ranges for DoF, link lengths, joint axes and payload, fitted from real arms.</p><span class="p6n">Real grippers and skins</span></li>
+        <p>Ranges for DoF, joint-axis pattern, link lengths, joint limits and payload.</p><span class="p6n">Real grippers and skins</span></li>
       <li><h3><b>2</b> Generate</h3>
         <svg viewBox="0 0 120 62" aria-hidden="true">
           <rect class="thin2" x="1" y="25" width="13" height="13" rx="3"/><circle class="fillink" cx="4.6" cy="28.6" r="1.4"/><circle class="fillink" cx="7.5" cy="31.5" r="1.4"/><circle class="fillink" cx="10.4" cy="34.4" r="1.4"/>
@@ -99,7 +97,7 @@
           <g class="gate" transform="translate(-2 0)"><path d="M90 52h12M96 52V34l9-6l5 6M106 37h8M106 37v5M114 37v5"/><circle cx="96" cy="44" r="2.2"/><circle cx="96" cy="34" r="2.2"/><circle cx="105" cy="28" r="2.2"/></g>
           <g class="tiny sm"><text x="38" y="61" text-anchor="middle">4 DoF</text><text x="69" y="61" text-anchor="middle">7 DoF</text><text x="101" y="61" text-anchor="middle">6 DoF</text></g>
         </svg>
-        <p>Three routes. New chains are sampled from the ranges, 4 to 7 DoF. Real arms also enter as variants and as themselves.</p><span class="p6n">107 new designs<br>70 variants<br>77 real arms</span></li>
+        <p>Three routes. New chains are sampled from these ranges, 4 to 7 DoF. Real arms also enter as variants and as themselves.</p><span class="p6n">107 new designs<br>70 variants<br>77 real arms</span></li>
       <li class="cert"><h3><b>3</b> Certify</h3>
         <ul class="gates">
           <li><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M15 21h18"/><rect class="fillink" x="5" y="14" width="10" height="14" rx="2.5"/><rect class="fillink" x="33" y="14" width="10" height="14" rx="2.5"/><path class="bad dash thin2" d="M1 21h46"/><path class="bad thin2" d="M4.5 9a6 4 0 0 1 11 0M15.5 9l-2.8-.4M15.5 9l.6-2.7M32.5 9a6 4 0 0 1 11 0M43.5 9l-2.8-.4M43.5 9l.6-2.7"/></svg><span><b>L1 Kinematics</b>Two joints share one axis, so a direction of motion is lost</span></li>
