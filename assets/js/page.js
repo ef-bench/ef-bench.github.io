@@ -288,12 +288,12 @@ async function results() {
     });
   }
   function table() {
-    const head = "<tr><th>Group</th><th>Arms</th><th>Pick and place: pool policy</th><th>Pick and place: agent</th><th>Open drawer: agent</th></tr>";
+    const head = "<tr><th>Group</th><th>Arms</th><th>Pick and place: pool policy</th><th>Pick and place: agent</th><th>Open drawer: pool policy</th><th>Open drawer: agent</th></tr>";
     const cell = (v) => v ? `${v.clean}/${v.n}` : "–";
-    const body = R.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.arms}</td><td>${cell(g.pick.policy)}</td><td>${cell(g.pick.agent)}</td><td>${cell(g.drawer.agent)}</td></tr>`).join("");
+    const body = R.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.arms}</td><td>${cell(g.pick.policy)}</td><td>${cell(g.pick.agent)}</td><td>${cell(g.drawer.policy)}</td><td>${cell(g.drawer.agent)}</td></tr>`).join("");
     const a = allRow("pick"), d = allRow("drawer");
-    $("#resTable").innerHTML = `<table>${head}${body}<tr><td><b>All held-out</b></td><td>${R.groups.reduce((x, g) => x + g.arms, 0)}</td><td>${cell(a.policy)}</td><td>${cell(a.agent)}</td><td>${cell(d.agent)}</td></tr>` +
-      `<tr><td>Training arms (11 tested)</td><td>11</td><td>${cell(R.train_seen)}</td><td>–</td><td>–</td></tr></table>`;
+    $("#resTable").innerHTML = `<table>${head}${body}<tr><td><b>All held-out</b></td><td>${R.groups.reduce((x, g) => x + g.arms, 0)}</td><td>${cell(a.policy)}</td><td>${cell(a.agent)}</td><td>${cell(d.policy)}</td><td>${cell(d.agent)}</td></tr>` +
+      `<tr><td>Training arms (11 tested)</td><td>11</td><td>${cell(R.train_seen)}</td><td>–</td><td>${cell(R.train_seen_t2)}</td><td>–</td></tr></table>`;
   }
   draw("#chPick", "pick"); draw("#chDrawer", "drawer"); table();
   $("#ownArm").innerHTML = R.own_arm.map((o) => `<div class="own-card"><h4>${esc(o.arm)}</h4><p>Pick and place, ${o.n} episodes. ${esc(o.role)}</p>` +
@@ -302,7 +302,7 @@ async function results() {
   const a = allRow("pick"), d = allRow("drawer"), p4 = R.groups.find((g) => g.id === "P4");
   const agFail = R.groups.reduce((x, g) => x + g.pick.agent.n - g.pick.agent.clean, 0);
   const agContact = R.groups.reduce((x, g) => x + CONTACT.reduce((y, c) => y + (g.pick.agent.fail[c] || 0), 0), 0);
-  const K = { pol_all: of(a.policy.clean, a.policy.n), pol_seen: of(R.train_seen.clean, R.train_seen.n), pol_p4: of(p4.pick.policy.clean, p4.pick.policy.n),
+  const K = { pol_all: of(a.policy.clean, a.policy.n), pol_seen: of(R.train_seen.clean, R.train_seen.n), pol_dr: of(d.policy.clean, d.policy.n), pol_dr_seen: of(R.train_seen_t2.clean, R.train_seen_t2.n), pol_p4: of(p4.pick.policy.clean, p4.pick.policy.n),
     ag_p4: of(p4.pick.agent.clean, p4.pick.agent.n), ag_contact: of(agContact, agFail), ag_dr: of(d.agent.clean, d.agent.n) };
   $$("#resFind [data-k]").forEach((s) => { s.textContent = K[s.dataset.k]; });
 }
