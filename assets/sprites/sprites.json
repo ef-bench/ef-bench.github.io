@@ -16,15 +16,15 @@
   },
   "h03": {
    "sheet": "h03_64.png",
-   "frames": 24,
+   "frames": 23,
    "pingpong": false,
-   "still": 6
+   "still": 5
   },
   "h04": {
    "sheet": "h04_64.png",
-   "frames": 24,
+   "frames": 31,
    "pingpong": false,
-   "still": 6
+   "still": 7
   },
   "h05": {
    "sheet": "h05_64.png",
@@ -34,33 +34,33 @@
   },
   "h06": {
    "sheet": "h06_64.png",
-   "frames": 24,
+   "frames": 26,
    "pingpong": true,
-   "still": 13
+   "still": 14
   },
   "h07": {
    "sheet": "h07_64.png",
-   "frames": 24,
+   "frames": 27,
    "pingpong": true,
-   "still": 13
+   "still": 14
   },
   "h08": {
    "sheet": "h08_64.png",
-   "frames": 24,
-   "pingpong": false,
-   "still": 6
+   "frames": 27,
+   "pingpong": true,
+   "still": 14
   },
   "h09": {
    "sheet": "h09_64.png",
-   "frames": 24,
+   "frames": 36,
    "pingpong": false,
-   "still": 6
+   "still": 9
   },
   "h10": {
    "sheet": "h10_64.png",
-   "frames": 24,
-   "pingpong": true,
-   "still": 13
+   "frames": 28,
+   "pingpong": false,
+   "still": 7
   }
  }
 }
