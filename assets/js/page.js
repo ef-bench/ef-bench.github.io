@@ -209,7 +209,7 @@ const of = (k, n) => `${k} of ${n}`;
 const SER = { policy: "Pool policy", agent: "Gemini agent" };
 const CONTACT = ["collision", "distractor_touch", "unclean_success"];
 // round 6 (user 11-29 ~19:20): each held-out card opens a strip of its arms, a click opens the arm card (lightbox)
-const FACTOR = { col: "colour", grip: "gripper", dof: "DoF", link: "links" };
+const FACTOR = { col: "colour", grip: "gripper", dof: "DoF", link: "links", "dof+grip": "DoF + gripper", "link+grip": "links + gripper" };
 async function holdArms(R) {
   const G = await (await fetch("data/gallery.json")).json();
   const byId = new Map(G.arms.map((a) => [a.id, a]));
