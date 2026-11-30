@@ -96,7 +96,7 @@ const FX = {
     k: [["Test", "at least 20% of 360 grasp poses reachable"], ["Real UR5e", "66%, pass"], ["This arm", "2%, fail"]],
     n: "A real generator output, not built to fail. Locking a wrist joint is the commonest reason generated arms fail L3." },
   L4: { v: true, h: "L4 Actuators: the motors cannot carry the arm",
-    p: "The same Panda with every arm motor limited to 5% of its torque. The filter moves the arm to a task pose while it carries a 0.5 kg object (green beads: planned hand path, red: actual). The healthy Panda tracks within 1 mm. The weak one cannot hold itself up.",
+    p: "The same Panda with every arm motor limited to 5% of its torque. The filter moves the arm to a task pose while it carries a 0.5 kg object (green beads: planned hand path, red: actual). The healthy Panda tracks within 1 mm. The weak one cannot hold itself up. The filter runs this test without contacts, so a table cannot hold the arm up. The video turns contacts on for the weak arm so it falls onto the table.",
     k: [["Test", "tracking error under 2 cm, gravity torque under the motor limit"], ["Healthy panda", "1 mm, 0.66 of the limit"], ["This arm", "1.03 m, 13 times the limit"]] },
   L5: { v: true, h: "L5 Grasp in sim: the object slips at lift",
     p: "The same Panda with its grip force cut from 100 N to 1 N. The filter closes the fingers on a 4.8 cm, 0.2 kg box in physics and lifts. The healthy Panda lifts the box 15 cm. The weak grip touches both sides of the box but leaves it on the table.",
