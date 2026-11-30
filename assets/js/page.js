@@ -239,6 +239,7 @@ function wilson(k, n, z = 1.96) {
   return [Math.max(0, (c - h) / d), Math.min(1, (c + h) / d)];
 }
 const of = (k, n) => `${k} of ${n}`;
+const pct = (k, n) => `${Math.round(100 * k / n)}%`;   // user 11-30 ~10:40: scores as percentages (was counts, 11-29 round 5)
 const SER = { policy: "Pool policy", agent: "Gemini agent" };
 const CONTACT = ["collision", "distractor_touch", "unclean_success"];
 // round 6 (user 11-29 ~19:20): each held-out card opens a strip of its arms, a click opens the arm card (lightbox)
@@ -273,11 +274,11 @@ async function results() {
     plot.innerHTML = rows.map((r) => `<div class="crow${r.all ? " all" : ""}"><div class="clab">${esc(r.label)}<small>${esc(r.sub)}</small></div><div class="ctrack">` +
       ["policy", "agent"].filter((w) => r.s[w]).map((w) => {
         const v = r.s[w], k = v.clean, p = k / v.n, [lo, hi] = wilson(k, v.n);
-        const t = `<b>${SER[w]}</b> · ${esc(r.label)}<br>${of(k, v.n)} episodes succeeded<br>Interval: about ${Math.round(lo * v.n)} to ${Math.round(hi * v.n)}`;
+        const t = `<b>${SER[w]}</b> · ${esc(r.label)}<br>${pct(k, v.n)} succeeded (${of(k, v.n)} episodes)<br>Interval: about ${Math.round(100 * lo)}% to ${Math.round(100 * hi)}%`;
         return `<div class="cb ${w}"><i class="fill" style="width:calc((100% - 56px) * ${p})"></i><i class="ci" style="left:calc((100% - 56px) * ${lo});width:calc((100% - 56px) * ${hi - lo})"></i>` +
-          `<span class="val" style="left:calc((100% - 56px) * ${hi} + 6px)">${k}/${v.n}</span><span class="hit" data-tip="${esc(t)}"></span></div>`;
+          `<span class="val" style="left:calc((100% - 56px) * ${hi} + 6px)">${pct(k, v.n)}</span><span class="hit" data-tip="${esc(t)}"></span></div>`;
       }).join("") + "</div></div>").join("") +
-      `<div class="caxis"><span></span><div>${[[0, "none"], [50, "half"], [100, "all"]].map(([x, l]) => `<span style="left:${x}%">${l}</span>`).join("")}</div></div>`;
+      `<div class="caxis"><span></span><div>${[[0, "0%"], [50, "50%"], [100, "100%"]].map(([x, l]) => `<span style="left:${x}%">${l}</span>`).join("")}</div></div>`;
     plot.style.setProperty("--n", rows.length);
     fig.appendChild(tip.cloneNode());
     const tp = $(".ctip", fig);
@@ -289,7 +290,7 @@ async function results() {
   }
   function table() {
     const head = "<tr><th>Group</th><th>Arms</th><th>Pick and place: pool policy</th><th>Pick and place: agent</th><th>Open drawer: pool policy</th><th>Open drawer: agent</th></tr>";
-    const cell = (v) => v ? `${v.clean}/${v.n}` : "–";
+    const cell = (v) => v ? `${pct(v.clean, v.n)} <small>(${v.clean}/${v.n})</small>` : "–";
     const body = R.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.arms}</td><td>${cell(g.pick.policy)}</td><td>${cell(g.pick.agent)}</td><td>${cell(g.drawer.policy)}</td><td>${cell(g.drawer.agent)}</td></tr>`).join("");
     const a = allRow("pick"), d = allRow("drawer");
     $("#resTable").innerHTML = `<table>${head}${body}<tr><td><b>All held-out</b></td><td>${R.groups.reduce((x, g) => x + g.arms, 0)}</td><td>${cell(a.policy)}</td><td>${cell(a.agent)}</td><td>${cell(d.policy)}</td><td>${cell(d.agent)}</td></tr>` +
@@ -298,12 +299,12 @@ async function results() {
   draw("#chPick", "pick"); draw("#chDrawer", "drawer"); table();
   $("#ownArm").innerHTML = R.own_arm.map((o) => `<div class="own-card"><h4>${esc(o.arm)}</h4><p>Pick and place, ${o.n} episodes. ${esc(o.role)}</p>` +
     [["single", "Policy trained on this arm only", o.single], ["pool", "Pool policy", o.pool], ["oracle", "Scripted expert (reference)", o.oracle]]
-      .map(([c, l, k]) => `<div class="own-row ${c}"><span>${l}</span><span class="t"><i style="width:${100 * k / o.n}%"></i></span><span class="n">${k}/${o.n}</span></div>`).join("") + "</div>").join("");
+      .map(([c, l, k]) => `<div class="own-row ${c}"><span>${l}</span><span class="t"><i style="width:${100 * k / o.n}%"></i></span><span class="n">${pct(k, o.n)}</span></div>`).join("") + "</div>").join("");
   const a = allRow("pick"), d = allRow("drawer"), p4 = R.groups.find((g) => g.id === "P4");
   const agFail = R.groups.reduce((x, g) => x + g.pick.agent.n - g.pick.agent.clean, 0);
   const agContact = R.groups.reduce((x, g) => x + CONTACT.reduce((y, c) => y + (g.pick.agent.fail[c] || 0), 0), 0);
-  const K = { pol_all: of(a.policy.clean, a.policy.n), pol_seen: of(R.train_seen.clean, R.train_seen.n), pol_dr: of(d.policy.clean, d.policy.n), pol_dr_seen: of(R.train_seen_t2.clean, R.train_seen_t2.n), pol_p4: of(p4.pick.policy.clean, p4.pick.policy.n),
-    ag_p4: of(p4.pick.agent.clean, p4.pick.agent.n), ag_contact: of(agContact, agFail), ag_dr: of(d.agent.clean, d.agent.n) };
+  const K = { pol_all: pct(a.policy.clean, a.policy.n), pol_seen: pct(R.train_seen.clean, R.train_seen.n), pol_dr: pct(d.policy.clean, d.policy.n), pol_dr_seen: pct(R.train_seen_t2.clean, R.train_seen_t2.n), pol_p4: pct(p4.pick.policy.clean, p4.pick.policy.n),
+    ag_p4: pct(p4.pick.agent.clean, p4.pick.agent.n), ag_contact: pct(agContact, agFail), ag_dr: pct(d.agent.clean, d.agent.n) };
   $$("#resFind [data-k]").forEach((s) => { s.textContent = K[s.dataset.k]; });
 }
 results().catch((e) => console.warn("results", e));

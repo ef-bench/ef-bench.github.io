@@ -333,6 +333,7 @@ pre.bib { background: var(--card); border: 1px solid var(--line); border-radius:
 .res-table { margin-top: 10px; font-size: 13.5px; }
 .res-table summary { cursor: pointer; color: var(--ink2); }
 #resTable { overflow-x: auto; }   /* 6 columns since the drawer policy (11-30): scroll inside the box on phones, not the page */
+.res-table td small { color: var(--muted); font-size: 12px; }   /* counts behind each percentage (user 11-30 ~10:40) */
 .res-table table { border-collapse: collapse; margin-top: 8px; width: 100%; }
 .res-table th, .res-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .res-table th { color: var(--muted); font-weight: 600; }

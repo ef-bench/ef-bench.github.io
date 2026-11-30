@@ -211,10 +211,10 @@
       <div><i class="sw sw-agent"></i><b>Gemini agent</b><span>Zero-shot, set up as in <a href="https://research.nvidia.com/labs/srl/projects/astranomy/" target="_blank" rel="noopener">Astranomy</a>. Gets camera images, the arm's gripper and camera geometry, and outputs end-effector poses.</span></div>
     </div>
     <div class="res-grid">
-      <figure class="chart" id="chPick"><figcaption><b>Pick and place</b><span>Successful episodes per group</span></figcaption><div class="plot"></div></figure>
-      <figure class="chart" id="chDrawer"><figcaption><b>Open drawer</b><span>Successful episodes per group</span></figcaption><div class="plot"></div></figure>
+      <figure class="chart" id="chPick"><figcaption><b>Pick and place</b><span>Success rate per group</span></figcaption><div class="plot"></div></figure>
+      <figure class="chart" id="chDrawer"><figcaption><b>Open drawer</b><span>Success rate per group</span></figcaption><div class="plot"></div></figure>
     </div>
-    <p class="res-note">Whiskers show how much each count could move by chance.</p>
+    <p class="res-note">Whiskers show how much each rate could move by chance.</p>
     <details class="res-table"><summary>Show as table</summary><div id="resTable"></div></details>
 
     <h3 class="res-h3">How we chose the held-out arms</h3>
@@ -233,11 +233,11 @@
 
     <h3 class="res-h3">What we read from it so far</h3>
     <ul class="findings" id="resFind">
-      <li><b>The pool policy controls arms it has never seen.</b> It succeeds in <span data-k="pol_all"></span> held-out pick-and-place episodes. On 11 of its own training arms it succeeds in <span data-k="pol_seen"></span>.</li>
-      <li><b>The drawer policy also controls arms it has never seen.</b> It succeeds in <span data-k="pol_dr"></span> held-out drawer episodes, on the same arms and seeds as pick and place. On 11 of its own training arms it succeeds in <span data-k="pol_dr_seen"></span>. Its weakest arm is the KUKA iiwa 14 with joint 5 locked, 2 of 10. It grasps the handle, then loses it during the pull.</li>
-      <li><b>Pool training helps more than arm-specific data.</b> A policy trained only on the ABB IRB 120's own demonstrations succeeds 3 of 10 times. The pool policy, which never saw that arm, succeeds 9 of 10 times. This mixes two effects: more arm variety and more data.</li>
-      <li><b>One-factor edits of a training arm are the hardest group for both.</b> The pool policy succeeds in <span data-k="pol_p4"></span> episodes there, the agent in <span data-k="ag_p4"></span>. The policy's worst arms are two Lite 6 edits that also carry a different gripper: changed DoF 0 of 10, changed link layout 3 of 10. Its failures there are mostly dropped objects and missed grasps, not collisions.</li>
-      <li><b>The zero-shot agent fails mostly through contact.</b> In pick and place, <span data-k="ag_contact"></span> of its failed episodes hit the table or touch another cylinder. It does better on the drawer: <span data-k="ag_dr"></span> successes.</li>
+      <li><b>The pool policy controls arms it has never seen.</b> It succeeds in <span data-k="pol_all"></span> of held-out pick-and-place episodes. On 11 of its own training arms it succeeds in <span data-k="pol_seen"></span>.</li>
+      <li><b>The drawer policy also controls arms it has never seen.</b> It succeeds in <span data-k="pol_dr"></span> of held-out drawer episodes, on the same arms and seeds as pick and place. On 11 of its own training arms it succeeds in <span data-k="pol_dr_seen"></span>. Its weakest arm is the KUKA iiwa 14 with joint 5 locked, at 20%. It grasps the handle, then loses it during the pull.</li>
+      <li><b>Pool training helps more than arm-specific data.</b> A policy trained only on the ABB IRB 120's own demonstrations succeeds 30% of the time. The pool policy, which never saw that arm, succeeds 90% of the time. This mixes two effects: more arm variety and more data.</li>
+      <li><b>One-factor edits of a training arm are the hardest group for both.</b> The pool policy succeeds in <span data-k="pol_p4"></span> of episodes there, the agent in <span data-k="ag_p4"></span>. The policy's worst arms are two Lite 6 edits that also carry a different gripper: changed DoF 0%, changed link layout 30%. Its failures there are mostly dropped objects and missed grasps, not collisions.</li>
+      <li><b>The zero-shot agent fails mostly through contact.</b> In pick and place, <span data-k="ag_contact"></span> of its failed episodes hit the table or touch another cylinder. It does better on the drawer, at <span data-k="ag_dr"></span>.</li>
     </ul>
     <p class="res-note">Preliminary: one training run per task, one seed set. More held-out analyses follow.</p>
   </div>
