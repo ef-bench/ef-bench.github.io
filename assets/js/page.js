@@ -221,7 +221,8 @@ async function holdArms(R) {
     det.addEventListener("toggle", () => {
       if (!det.open || grid.childElementCount) return;
       grid.innerHTML = g.members.map((m) => { const a = byId.get(m.id);
-        const [top, sub] = m.factor ? [a.parent_name || a.name, `${FACTOR[m.factor] || m.factor} changed`] : [a.name, a.sub];
+        const top = m.factor ? `${a.parent_name || a.name}, ${FACTOR[m.factor] || m.factor} changed` : a.name;
+        const sub = m.diff || a.sub;
         return `<button type="button" data-id="${a.id}" title="${esc(a.name)}"><img loading="lazy" width="512" height="512" src="media/gallery/${a.id}_512.jpg" alt="${esc(a.name)}"><span>${esc(top)}<small>${esc(sub)}</small></span></button>`; }).join("");
     });
     grid.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showArm(byId.get(b.dataset.id)); });
