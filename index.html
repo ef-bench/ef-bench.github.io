@@ -182,17 +182,6 @@
     <h2>Preliminary results</h2>
     <p class="lead">We test on 47 arms kept out of training, in six groups, with 10 episodes per arm. An episode counts as a success only if the task is done without unwanted contact, such as the arm hitting the table or touching another cylinder.</p>
 
-    <h3 class="res-h3">How we chose the held-out arms</h3>
-    <p class="hold-lead">Each group asks a different question about what a policy must handle on a new arm. For each group, we also remove from training any arm that would give the answer away.</p>
-    <div class="hold">
-      <div><b><i>P1</i>Unseen product line</b><p><em>Held out:</em> all 6 ABB and Stäubli arms (IRB 120, IRB 1200, CRB 15000, TX60, TX90, TX2-90).</p><p><em>Why:</em> this is closest to someone bringing a robot from a maker the pool has never seen. No arm from either maker, real or generated, is in training.</p></div>
-      <div><b><i>P2</i>Variant of a training arm</b><p><em>Held out:</em> 6 generated variants of Yam, Sawyer, ViperX 300 S, WidowX AI, Rizon 4 and ARX L5, with one DoF more, one fewer, or the same DoF and new link lengths.</p><p><em>Why:</em> it tests the generator itself. The parent arm stays in training, so the question is whether a generated variant is close enough to its parent to benefit.</p></div>
-      <div><b><i>P3</i>Unseen generated style</b><p><em>Held out:</em> all 7 arms of the "medical" style, 4 to 7 DoF.</p><p><em>Why:</em> the generator makes arms in 11 styles. Training sees the other 10, so this asks whether generated variety carries over to a look and build never seen.</p></div>
-      <div><b><i>P4</i>One factor changed</b><p><em>Held out:</em> 20 copies of Panda, FR3, iiwa 14, Lite 6, UR5e and xArm 7, each with only its colour, gripper, DoF or link layout changed.</p><p><em>Why:</em> the other groups change many things at once. Here the unchanged parent is in training, so a drop points to the one factor that changed.</p></div>
-      <div><b><i>P5</i>Unseen family member</b><p><em>Held out:</em> UR10e, KUKA LBR iisy 11, Doosan M1013, Motoman GP7 and RealMan RM75.</p><p><em>Why:</em> siblings from the same product family are in training, in other sizes. This is a smaller step than P1. UR10 and the generated UR10e variants are left out, since they would leak UR10e.</p></div>
-      <div><b><i>P6</i>Unseen gripper</b><p><em>Held out:</em> Kinova Jaco 6-DoF, RealMan GEN72 and xArm 5, each with the AgileX Piper gripper.</p><p><em>Why:</em> the arm families are in training but no training arm has this gripper. It isolates a new gripper shape from a new arm. The Piper arm itself is left out.</p></div>
-    </div>
-
     <h3 class="res-h3">Success on held-out arms</h3>
     <div class="res-who">
       <div><i class="sw sw-policy"></i><b>Pool policy</b><span>π0.5 fine-tuned on pick-and-place demonstrations from 199 training arms. Never sees the held-out arms.</span></div>
@@ -202,8 +191,19 @@
       <figure class="chart" id="chPick"><figcaption><b>Pick and place</b><span>Successful episodes per group</span></figcaption><div class="plot"></div></figure>
       <figure class="chart" id="chDrawer"><figcaption><b>Open drawer</b><span>Successful episodes per group. The pool policy for this task is still training.</span></figcaption><div class="plot"></div></figure>
     </div>
-    <p class="res-note">Whiskers: Wilson confidence intervals. With 60 episodes in a group, only gaps of about 9 episodes or more are clear.</p>
+    <p class="res-note">Whiskers show how much each count could move by chance.</p>
     <details class="res-table"><summary>Show as table</summary><div id="resTable"></div></details>
+
+    <h3 class="res-h3">How we chose the held-out arms</h3>
+    <p class="hold-lead">Each group asks a different question. Any arm that would give the answer away is also left out of training.</p>
+    <div class="hold">
+      <div><b><i>P1</i>Unseen product line</b><p><em>Held out:</em> all 6 ABB and Stäubli arms.</p><p><em>Why:</em> a robot from a maker the pool has never seen.</p><details class="hold-arms" data-g="P1"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P2</i>Variant of a training arm</b><p><em>Held out:</em> 6 generated variants whose real parent is in training.</p><p><em>Why:</em> is a generated variant close enough to its parent to benefit?</p><details class="hold-arms" data-g="P2"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P3</i>Unseen generated style</b><p><em>Held out:</em> all 7 arms of the "medical" style.</p><p><em>Why:</em> does generated variety carry over to a style never seen?</p><details class="hold-arms" data-g="P3"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P4</i>One factor changed</b><p><em>Held out:</em> 20 copies of 6 training arms, each with one change: colour, gripper, DoF or links.</p><p><em>Why:</em> a drop points to the one factor that changed.</p><details class="hold-arms" data-g="P4"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P5</i>Unseen family member</b><p><em>Held out:</em> 5 real arms whose siblings, in other sizes, are in training.</p><p><em>Why:</em> a smaller step than a new maker.</p><details class="hold-arms" data-g="P5"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P6</i>Unseen gripper</b><p><em>Held out:</em> 3 arms of training families, fitted with a gripper no training arm has.</p><p><em>Why:</em> a new gripper on a familiar arm.</p><details class="hold-arms" data-g="P6"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+    </div>
 
     <h3 class="res-h3">Training on the pool beats training on the arm itself</h3>
     <div class="own" id="ownArm"></div>

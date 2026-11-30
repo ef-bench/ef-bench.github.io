@@ -208,8 +208,28 @@ function wilson(k, n, z = 1.96) {
 const of = (k, n) => `${k} of ${n}`;
 const SER = { policy: "Pool policy", agent: "Gemini agent" };
 const CONTACT = ["collision", "distractor_touch", "unclean_success"];
+// round 6 (user 11-29 ~19:20): each held-out card opens a strip of its arms, a click opens the arm card (lightbox)
+const FACTOR = { col: "colour", grip: "gripper", dof: "DoF", link: "links" };
+async function holdArms(R) {
+  const G = await (await fetch("data/gallery.json")).json();
+  const byId = new Map(G.arms.map((a) => [a.id, a]));
+  G.arms.forEach((a) => { a.parent_name = a.parent && byId.get(a.parent) ? byId.get(a.parent).name : a.parent || ""; });
+  for (const g of R.groups) {
+    const det = $(`.hold-arms[data-g="${g.id}"]`); if (!det) continue;
+    $("summary", det).textContent = `Show the ${g.members.length} arms`;
+    const grid = $(".hold-grid", det);
+    det.addEventListener("toggle", () => {
+      if (!det.open || grid.childElementCount) return;
+      grid.innerHTML = g.members.map((m) => { const a = byId.get(m.id);
+        const [top, sub] = m.factor ? [a.parent_name || a.name, `${FACTOR[m.factor] || m.factor} changed`] : [a.name, a.sub];
+        return `<button type="button" data-id="${a.id}" title="${esc(a.name)}"><img loading="lazy" width="512" height="512" src="media/gallery/${a.id}_512.jpg" alt="${esc(a.name)}"><span>${esc(top)}<small>${esc(sub)}</small></span></button>`; }).join("");
+    });
+    grid.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showArm(byId.get(b.dataset.id)); });
+  }
+}
 async function results() {
   const R = await (await fetch("data/results.json")).json();
+  holdArms(R).catch((e) => console.warn(e));
   const sum = (task, who, key) => R.groups.reduce((a, g) => a + (g[task][who] ? g[task][who][key] : 0), 0);
   const allRow = (task) => { const o = {}; for (const w of ["policy", "agent"]) if (R.groups[0][task][w]) o[w] = { clean: sum(task, w, "clean"), n: sum(task, w, "n") }; return o; };
   const tip = document.createElement("div"); tip.className = "ctip"; tip.setAttribute("role", "tooltip");
