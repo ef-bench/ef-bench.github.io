@@ -84,7 +84,7 @@ controls.addEventListener("start", () => {
   $("hint").classList.add("gone");
   if (S.cam === "tp") setCamButtons("orbit"), (S.cam = "orbit"), syncURL();
 });
-const wristCam = new THREE.PerspectiveCamera(60, 16 / 9, 0.005, 20);   // pose set in MuJoCo frame under root
+const wristCam = new THREE.PerspectiveCamera(60, 16 / 9, 0.02, 20);   // pose set in MuJoCo frame under root. near 2 cm ~ MuJoCo znear x extent (5 mm drew the camera housing / black frames, 11-29)
 root.add(wristCam);
 if (window.matchMedia("(pointer: coarse)").matches) $("hint").textContent = "Drag to orbit · pinch to zoom";
 

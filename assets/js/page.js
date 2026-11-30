@@ -82,7 +82,7 @@ function showClip(w, task) {
   lb.showModal();
 }
 
-// ---- filter examples (user 11-29 ~19:55): each Certify layer opens a real arm built to fail it (negative control, src/feas/v0/broken.py),
+// ---- filter examples (user 11-29 ~19:55): each card under the pipeline opens a real arm built to fail it (negative control, src/feas/v0/broken.py),
 // put through the filter's own code (gen/page/filterex/render_examples.py). Numbers from outputs/gen/2026-11-29_filter_examples/L*.json.
 const FX = {
   L1: { v: true, h: "L1 Kinematics: two joints on one axis",
@@ -92,8 +92,9 @@ const FX = {
     p: "A Franka Panda whose home pose was replaced by a self-colliding one. The hand (orange) sits 4.7 cm inside the first link (red). Every other part is drawn see-through.",
     k: [["Test", "no self or table contact deeper than 1 mm at home"], ["This arm", "5 contacts, deepest 47 mm"]] },
   L3: { v: false, h: "L3 Reach: too few grasp poses on the table",
-    p: "Each dot is a grasp spot, scaled to the arm's reach and tried with 6 hand orientations. Green: 3 or more orientations reachable. Amber: 1 or 2. Red: none. The broken arm has every link shrunk to 15% while the hand keeps its full size (inset), so no spot is green.",
-    k: [["Test", "at least 20% of 360 grasp poses reachable"], ["Healthy panda", "37%, pass"], ["This arm", "11%, fail"]] },
+    p: "Each dot is a grasp spot on the table, tried with 6 hand orientations. Green: 3 or more orientations reachable. Amber: 1 or 2. Red: none. The right arm is a variant the generator really made: a UR5e with one wrist joint locked (5 DoF). It looks the same, but its hand can no longer point down at most angles.",
+    k: [["Test", "at least 20% of 360 grasp poses reachable"], ["Real UR5e", "66%, pass"], ["This arm", "2%, fail"]],
+    n: "A real generator output, not built to fail. Locking a wrist joint is the commonest reason generated arms fail L3." },
   L4: { v: true, h: "L4 Actuators: the motors cannot carry the arm",
     p: "The same Panda with every arm motor limited to 5% of its torque. The filter moves the arm to a task pose while it carries a 0.5 kg object (green beads: planned hand path, red: actual). The healthy Panda tracks within 1 mm. The weak one cannot hold itself up.",
     k: [["Test", "tracking error under 2 cm, gravity torque under the motor limit"], ["Healthy panda", "1 mm, 0.66 of the limit"], ["This arm", "1.03 m, 13 times the limit"]] },
@@ -107,13 +108,11 @@ function showFx(id) {
   $("#lbBody").className = "lb-body fx";
   $("#lbBody").innerHTML = (f.v ? `<video src="${m}.mp4" poster="${m}.jpg" autoplay muted loop playsinline controls></video>` : `<img src="${m}.jpg" alt="${esc(f.h)}">`) +
     `<div class="info"><h3>${esc(f.h)}</h3><p>${esc(f.p)}</p><div class="fxk">${f.k.map(([a, b]) => `<span><b>${esc(a)}:</b> ${esc(b)}</span>`).join("")}</div>` +
-    `<p>Arms built to fail one layer on purpose. All 19 such arms fail at the layer they were built for.</p></div>`;
+    `<p>${esc(f.n || "An arm built to fail this layer on purpose. All 19 such arms fail at the layer they were built for.")}</p></div>`;
   lb.showModal();
 }
-$$(".gates li[data-fx]").forEach((li) => {
-  li.addEventListener("click", () => showFx(li.dataset.fx));
-  li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showFx(li.dataset.fx); } });
-});
+// user 11-29 ~22:10: the failing arms got their own row of cards under the pipeline (buttons, so Enter / Space work natively)
+$$(".fxc[data-fx]").forEach((b) => b.addEventListener("click", () => showFx(b.dataset.fx)));
 
 // ---- 3D browser: a Cycles still first, the viewer (three.js + GLB) loads behind it and fades in when ready -----------------------------------
 const box3d = $("#frame3d"), view3d = $("#viewer"), still3d = $("#still3dImg"), txt3d = $("#still3dTxt");

@@ -167,9 +167,21 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; text-align:
 .gates svg { stroke-width: 2.4; }
 .gates span { font-size: 12.5px; line-height: 1.3; color: var(--ink2); }
 .gates b { display: block; color: var(--ink); font-size: 13px; }
-.gates li[data-fx] { cursor: pointer; border-radius: 8px; margin: -3px -4px; padding: 3px 4px; transition: background .15s; }
-.gates li[data-fx]:hover, .gates li[data-fx]:focus-visible { background: var(--line); outline: none; }
-.gates .fxl { display: block; font-style: normal; font-size: 11.5px; color: var(--accent); margin-top: 1px; }
+/* user 11-29 ~22:10 "讓 failing 有自己的一區 在 pipeline 圖下面": one card per layer, thumbnail = the failing panel */
+.fxh { font: 700 19px/1.2 "Space Grotesk", "Inter", sans-serif; margin: 34px 0 4px; }
+.fxlead { color: var(--muted); font-size: 15px; margin: 0 0 14px; }
+.fxcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.fxc { all: unset; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; height: 100%; cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.fxc:hover, .fxc:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--bad); }
+.fxc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fxt { position: relative; display: block; aspect-ratio: 480 / 333; background: #ddd; }
+.fxt img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fxv { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font: normal 12px/28px sans-serif; text-align: center; padding-left: 2px; box-sizing: border-box; }
+.fxc b { font: 700 14px/1.25 "Space Grotesk", "Inter", sans-serif; color: var(--ink); padding: 10px 12px 2px; }
+.fxc b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); margin-right: 6px; vertical-align: 1px; }
+.fxw { font-size: 12.5px; line-height: 1.35; color: var(--ink2); padding: 0 12px 12px; }
+@media (max-width: 980px) { .fxcards { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .fxcards { grid-template-columns: 1fr 1fr; gap: 10px; } .fxcards li:last-child:nth-child(odd) { grid-column: span 2; } }
 @media (max-width: 980px) { .p6 { grid-template-columns: 1fr 1fr; } .p6 > li.cert { grid-column: 1 / -1; } .p6 > li::after { display: none; } .gates { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .p6 { grid-template-columns: 1fr; gap: 12px; } .gates { grid-template-columns: 1fr; } .p6 > li > svg { max-width: 170px; } .gates svg { max-width: none; } }
 @media (max-width: 760px) { .stages { grid-template-columns: repeat(3, 1fr); } }
@@ -229,6 +241,9 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; text-align:
 /* cross-sim section stands out (user 11-29 ~15:40): tinted band + its own headline numbers */
 .sec.band { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .stats.xstats { grid-template-columns: repeat(4, 1fr); }
+/* user 11-29 ~22:20 "文字都縮到左邊": the lead ran at 62ch beside full-width stats and video, the caption was centred above a left note */
+#sims .lead { max-width: none; }
+.xsim figcaption { text-align: left; }
 .stats.xstats div { background: var(--bg); }
 .stats.xstats div:nth-child(n+3) b { color: var(--ok); }
 @media (max-width: 760px) { .stats.xstats { grid-template-columns: repeat(2, 1fr); } }
