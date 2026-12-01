@@ -116,7 +116,7 @@
         <p>Scripted programs run pick-and-place and open-drawer on every arm. Samples replay in Isaac Sim and Genesis.</p><span class="p6n">25k demonstrations · 3 simulators</span></li>
       <li><h3><b>5</b> Benchmark</h3>
         <svg viewBox="0 0 120 54" aria-hidden="true"><rect class="fillgate" x="4" y="14" width="88" height="14" rx="3"/><rect class="fillacc" x="94" y="14" width="22" height="14" rx="3"/><g class="tiny"><text x="4" y="42">train</text><text x="116" y="42" text-anchor="end">held out</text></g></svg>
-        <p>Held-out arms fall in six groups, from a new product line to an unseen gripper.</p><span class="p6n">201 train · 47 held out</span></li>
+        <p>Held-out arms fall in six groups, from a new product line to an unseen gripper.</p><span class="p6n">199 train · 47 held out</span></li>
       <li><h3><b>6</b> Analyze</h3>
         <svg viewBox="0 0 120 54" aria-hidden="true"><rect x="2" y="14" width="44" height="24" rx="5"/><g class="tiny"><text x="24" y="30" text-anchor="middle">policy</text></g><path class="thin" d="M50 26h18M62 21l6 5-6 5"/><g transform="translate(74 0)" class="dash"><path d="M4 46h22M15 46V29l13-12 7 10"/><circle cx="15" cy="29" r="2.6"/><circle cx="28" cy="17" r="2.6"/><path class="thin" d="M33 30l-3 5M38 28l2 5"/></g></svg>
         <p>Train on one arm or on the pool. Test on held-out arms. A Gemini agent gives a second reference.</p><span class="p6n">Policy and agent results below</span></li>
@@ -147,7 +147,7 @@
       <video muted loop playsinline preload="none" data-src="" data-poster="" aria-label="The same episode replayed in MuJoCo, Isaac Sim and Genesis, and rendered in Blender Cycles"></video>
       <figcaption id="simCap">Top: MuJoCo 4.0.1 with its Filament renderer, and the same MuJoCo replay rendered in Blender Cycles. Bottom: Isaac Sim 5.1 (RTX path tracing) and Genesis 1.4.5 (LuisaRender path tracing). Each simulator runs its own physics and draws with its own renderer, so the looks differ.</figcaption>
     </figure>
-    <p class="note">Joint targets recorded in MuJoCo are sent to each simulator's own controller and contact physics. Success means the task succeeds in that simulator. Negative control: the same replay with the gripper force capped succeeds in 1.5% (Genesis) and 1.5% (Isaac Sim) of episodes. The replay is open loop, so it shows that arms and demonstrations port, not that policies transfer between simulators.</p>
+    <p class="note">Joint targets recorded in MuJoCo are sent to each simulator's own controller and contact physics. Success means the task succeeds in that simulator. Negative control: the same replay with the gripper force capped succeeds in 1.4% (Genesis) and 1.4% (Isaac Sim) of episodes. The replay is open loop, so it shows that arms and demonstrations port, not that policies transfer between simulators.</p>
   </div>
 </section>
 
