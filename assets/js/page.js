@@ -300,9 +300,6 @@ async function results() {
       `<tr><td>Training arms (11 tested)</td><td>11</td><td>${cell(R.train_seen)}</td><td>–</td><td>${cell(R.train_seen_t2)}</td><td>–</td></tr></table>`;
   }
   draw("#chPick", "pick"); draw("#chDrawer", "drawer"); table();
-  $("#ownArm").innerHTML = R.own_arm.map((o) => `<div class="own-card"><h4>${esc(o.arm)}</h4><p>Pick and place, ${o.n} episodes. ${esc(o.role)}</p>` +
-    [["single", "VLA policy trained on this arm only", o.single], ["pool", "VLA policy trained on 199 arms", o.pool], ["oracle", "Scripted program (reference)", o.oracle]]
-      .map(([c, l, k]) => `<div class="own-row ${c}"><span>${l}</span><span class="t"><i style="width:${100 * k / o.n}%"></i></span><span class="n">${pct(k, o.n)}</span></div>`).join("") + "</div>").join("");
   const a = allRow("pick"), d = allRow("drawer"), p4 = R.groups.find((g) => g.id === "P4");
   const agFail = R.groups.reduce((x, g) => x + g.pick.agent.n - g.pick.agent.clean, 0);
   const agContact = R.groups.reduce((x, g) => x + CONTACT.reduce((y, c) => y + (g.pick.agent.fail[c] || 0), 0), 0);
