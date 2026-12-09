@@ -5,7 +5,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const KIND = { real: "Real arm", variant: "Variant", generated: "Generated" };
+const KIND = { real: "Real arm", variant: "Edited arm", generated: "Generated arm" };   // paper terms (user 12-08 ~17:20)
 
 // ---- theme --------------------------------------------------------------------------------------------------------------------------
 $("#themeBtn").addEventListener("click", () => {
@@ -88,28 +88,30 @@ const FX = {
   L1: { v: true, h: "L1 Kinematics: two joints on one axis",
     p: "A generated 6-DoF arm, broken on purpose: joint 3 was moved onto the axis of joint 2 (red line). Turning joint 2 (red beads) or joint 3 (blue beads) moves the hand along the same path, so the arm has lost one direction of motion.",
     k: [["Test", "Jacobian full rank in at least 95% of 200 random poses"], ["This arm", "full rank in 0 of 200"]] },
-  L2: { v: true, h: "L2 Mount & home: links collide in most poses",
-    p: "The generator picks each arm's home pose itself and drops arms that have no clean home. So L2 also tests the arm, not only one pose: its links must stay apart in most of 500 random joint poses. Left: the real UR5e. Right: a variant the generator really made, a UR5e with an added wrist joint. The video shows 16 of the filter's own random poses, colliding links in red and orange. The added wrist link hits the link before it unless the new joint stays within 12° of zero, out of a 137° limit each way. Narrowing the limit to 12° would leave a joint that barely moves.",
+  L2: { v: true, h: "L2 Self-collision: links collide in most poses",
+    p: "The generator picks each arm's home pose itself and drops arms that have no clean home. So L2 also tests the arm, not only one pose: its links must stay apart in most of 500 random joint poses. Left: the real UR5e. Right: an edited arm the generator really made, a UR5e with an added wrist joint. The video shows 16 of the filter's own random poses, colliding links in red and orange. The added wrist link hits the link before it unless the new joint stays within 12° of zero, out of a 137° limit each way. Narrowing the limit to 12° would leave a joint that barely moves.",
     k: [["Test", "self-collision in at most 90% of 500 random poses, clean mount and home"], ["Real UR5e", "19%, pass"], ["This arm", "94%, fail"]],
-    n: "The check is conservative. A similar variant (ur5e_v005) also fails it, yet collects the T1 task 10 of 10 times in MuJoCo." },
+    n: "The check is conservative. A similar edited arm (ur5e_v005) also fails it, yet its scripted program completes pick and place 10 of 10 times in MuJoCo." },
   L3: { v: false, h: "L3 Reach: too few grasp poses on the table",
-    p: "Each dot is a grasp spot on the table, tried with 6 hand orientations. Green: 3 or more orientations reachable. Amber: 1 or 2. Red: none. The right arm is a variant the generator really made: a UR5e with one wrist joint locked (5 DoF). It looks the same, but its hand can no longer point down at most angles.",
+    p: "Each dot is a grasp spot on the table, tried with 6 hand orientations. Green: 3 or more orientations reachable. Amber: 1 or 2. Red: none. The right arm is an edited arm the generator really made: a UR5e with one wrist joint locked (5 DoF). It looks the same, but its hand can no longer point down at most angles.",
     k: [["Test", "at least 20% of 360 grasp poses reachable"], ["Real UR5e", "66%, pass"], ["This arm", "2%, fail"]],
     n: "A real generator output, not built to fail. Locking a wrist joint is the commonest reason generated arms fail L3." },
-  L4: { v: true, h: "L4 Actuators: the motors cannot carry the arm",
+  L4: { v: true, h: "L4 Actuation: the motors cannot carry the arm",
     p: "The same Panda with every arm motor limited to 5% of its torque. The filter moves the arm to a task pose while it carries a 0.5 kg object (green beads: planned hand path, red: actual). The healthy Panda tracks within 1 mm. The weak one cannot hold itself up. The filter runs this test without contacts, so a table cannot hold the arm up. The video turns contacts on for the weak arm so it falls onto the table.",
     k: [["Test", "tracking error under 2 cm, gravity torque under the motor limit"], ["Healthy panda", "1 mm, 0.66 of the limit"], ["This arm", "1.03 m, 13 times the limit"]] },
-  L5: { v: true, h: "L5 Grasp in sim: the object slips at lift",
+  L5: { v: true, h: "L5 Grasp: the object slips at lift",
     p: "The same Panda with its grip force cut from 100 N to 1 N. The filter closes the fingers on a 4.8 cm, 0.2 kg box in physics and lifts. The healthy Panda lifts the box 15 cm. The weak grip touches both sides of the box but leaves it on the table.",
     k: [["Test", "box rises at least 10 cm and moves under 2 cm in the hand"], ["Healthy panda", "15 cm, pass"], ["This arm", "0 cm, fail"]] },
 };
+const FXPAIR = ["L1"];   // layers with a healthy | rejected still (page5 renders), filled by build.py
 function showFx(id) {
   const f = FX[id];
   const m = `media/filter/${id}`;
   $("#lbBody").className = "lb-body fx";
   $("#lbBody").innerHTML = (f.v ? `<video src="${m}.mp4" poster="${m}.jpg" autoplay muted loop playsinline controls></video>` : `<img src="${m}.jpg" alt="${esc(f.h)}">`) +
     `<div class="info"><h3>${esc(f.h)}</h3><p>${esc(f.p)}</p><div class="fxk">${f.k.map(([a, b]) => `<span><b>${esc(a)}:</b> ${esc(b)}</span>`).join("")}</div>` +
-    `<p>${esc(f.n || "An arm built to fail this layer on purpose. All 19 such arms fail at the layer they were built for.")}</p></div>`;
+    `<p>${esc(f.n || "An arm built to fail this layer on purpose. All 19 such arms fail at the layer they were built for.")}</p>` +
+    (FXPAIR.includes(id) ? `<img class="fxpair" loading="lazy" src="${m}_pair.jpg" alt="Healthy arm that passes ${id}, next to the arm it rejects">` : "") + "</div>";
   lb.showModal();
 }
 // user 11-29 ~22:10: the failing arms got their own row of cards under the pipeline (buttons, so Enter / Space work natively)
@@ -209,10 +211,10 @@ async function wall() {
 async function sims() {
   const D = await (await fetch("data/xsim.json")).json();
   const v = $(".xsim video"), bar = $("#simTab"), cap = $("#simCap");
-  const T = { A: "Tier A · real arm", B: "Tier B · variant", C: "Tier C · generated" };
+  const T = { A: "real arm", B: "edited arm", C: "generated arm" }, TB = { A: "Real", B: "Edited", C: "Generated" };
   const tabs = D.tabs.filter((t) => t.task === "t1");
   const t2 = D.tabs.find((t) => t.task === "t2");
-  bar.innerHTML = tabs.map((t) => `<button type="button" data-k="${t.key}"${t.default ? ' class="on"' : ""} aria-label="${T[t.tier]}">Tier ${t.tier}</button>`).join("");
+  bar.innerHTML = tabs.map((t) => `<button type="button" data-k="${t.key}"${t.default ? ' class="on"' : ""} aria-label="${T[t.tier]}">${TB[t.tier]}</button>`).join("");
   const show = (t) => {
     const tier = T[t.tier];
     v.dataset.src = t.src; v.dataset.poster = t.poster; v.poster = t.poster;
@@ -240,7 +242,7 @@ function wilson(k, n, z = 1.96) {
 }
 const of = (k, n) => `${k} of ${n}`;
 const pct = (k, n) => `${Math.round(100 * k / n)}%`;   // user 11-30 ~10:40: scores as percentages (was counts, 11-29 round 5)
-const SER = { policy: "Pool policy", agent: "Gemini agent" };
+const SER = { policy: "VLA policy", agent: "VLM policy" };
 const CONTACT = ["collision", "distractor_touch", "unclean_success"];
 // round 6 (user 11-29 ~19:20): each held-out card opens a strip of its arms, a click opens the arm card (lightbox)
 const FACTOR = { col: "colour", grip: "gripper", dof: "DoF", link: "links", "dof+grip": "DoF + gripper", "link+grip": "links + gripper" };
@@ -270,8 +272,9 @@ async function results() {
   const tip = document.createElement("div"); tip.className = "ctip"; tip.setAttribute("role", "tooltip");
   function draw(id, task) {
     const fig = $(id), plot = $(".plot", fig);
-    const rows = R.groups.map((g) => ({ label: g.label, sub: `${g.arms} arms`, desc: g.desc, s: g[task] })).concat([{ label: "All held-out", sub: `${R.groups.reduce((a, g) => a + g.arms, 0)} arms`, s: allRow(task), all: true }]);
-    plot.innerHTML = rows.map((r) => `<div class="crow${r.all ? " all" : ""}"><div class="clab">${esc(r.label)}<small>${esc(r.sub)}</small></div><div class="ctrack">` +
+    const rows = R.groups.map((g) => ({ label: g.label, sub: `${g.arms} arms`, desc: g.desc, s: g[task] })).concat([{ label: "All held-out", sub: `${R.groups.reduce((a, g) => a + g.arms, 0)} arms`, s: allRow(task), all: true },
+      { label: "Training arms", sub: "11 arms, reference", s: { policy: task === "pick" ? R.train_seen : R.train_seen_t2 }, all: true, ref: true }]);
+    plot.innerHTML = rows.map((r) => `<div class="crow${r.all ? " all" : ""}${r.ref ? " ref" : ""}"><div class="clab">${esc(r.label)}<small>${esc(r.sub)}</small></div><div class="ctrack">` +
       ["policy", "agent"].filter((w) => r.s[w]).map((w) => {
         const v = r.s[w], k = v.clean, p = k / v.n, [lo, hi] = wilson(k, v.n);
         const t = `<b>${SER[w]}</b> · ${esc(r.label)}<br>${pct(k, v.n)} succeeded (${of(k, v.n)} episodes)<br>Interval: about ${Math.round(100 * lo)}% to ${Math.round(100 * hi)}%`;
@@ -289,7 +292,7 @@ async function results() {
     });
   }
   function table() {
-    const head = "<tr><th>Group</th><th>Arms</th><th>Pick and place: pool policy</th><th>Pick and place: agent</th><th>Open drawer: pool policy</th><th>Open drawer: agent</th></tr>";
+    const head = "<tr><th>Group</th><th>Arms</th><th>Pick and place: VLA policy</th><th>Pick and place: VLM policy</th><th>Open drawer: VLA policy</th><th>Open drawer: VLM policy</th></tr>";
     const cell = (v) => v ? `${pct(v.clean, v.n)} <small>(${v.clean}/${v.n})</small>` : "–";
     const body = R.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.arms}</td><td>${cell(g.pick.policy)}</td><td>${cell(g.pick.agent)}</td><td>${cell(g.drawer.policy)}</td><td>${cell(g.drawer.agent)}</td></tr>`).join("");
     const a = allRow("pick"), d = allRow("drawer");
@@ -298,13 +301,31 @@ async function results() {
   }
   draw("#chPick", "pick"); draw("#chDrawer", "drawer"); table();
   $("#ownArm").innerHTML = R.own_arm.map((o) => `<div class="own-card"><h4>${esc(o.arm)}</h4><p>Pick and place, ${o.n} episodes. ${esc(o.role)}</p>` +
-    [["single", "Policy trained on this arm only", o.single], ["pool", "Pool policy", o.pool], ["oracle", "Scripted expert (reference)", o.oracle]]
+    [["single", "VLA policy trained on this arm only", o.single], ["pool", "VLA policy trained on 199 arms", o.pool], ["oracle", "Scripted program (reference)", o.oracle]]
       .map(([c, l, k]) => `<div class="own-row ${c}"><span>${l}</span><span class="t"><i style="width:${100 * k / o.n}%"></i></span><span class="n">${pct(k, o.n)}</span></div>`).join("") + "</div>").join("");
   const a = allRow("pick"), d = allRow("drawer"), p4 = R.groups.find((g) => g.id === "P4");
   const agFail = R.groups.reduce((x, g) => x + g.pick.agent.n - g.pick.agent.clean, 0);
   const agContact = R.groups.reduce((x, g) => x + CONTACT.reduce((y, c) => y + (g.pick.agent.fail[c] || 0), 0), 0);
   const K = { pol_all: pct(a.policy.clean, a.policy.n), pol_seen: pct(R.train_seen.clean, R.train_seen.n), pol_dr: pct(d.policy.clean, d.policy.n), pol_dr_seen: pct(R.train_seen_t2.clean, R.train_seen_t2.n), pol_p4: pct(p4.pick.policy.clean, p4.pick.policy.n),
-    ag_p4: pct(p4.pick.agent.clean, p4.pick.agent.n), ag_contact: pct(agContact, agFail), ag_dr: pct(d.agent.clean, d.agent.n) };
+    ag_p4: pct(p4.pick.agent.clean, p4.pick.agent.n), ag_all: pct(a.agent.clean, a.agent.n), ag_contact: pct(agContact, agFail), ag_dr: pct(d.agent.clean, d.agent.n) };
   $$("#resFind [data-k]").forEach((s) => { s.textContent = K[s.dataset.k]; });
+  if (R.diversity) diversity(R.diversity);
+}
+// paper Fig. 4 in the page look: one ridge per set (histogram, 0.025 bins), median dot, 10th-90th percentile bar, joint-axis patterns
+function diversity(D) {
+  const plot = $("#chDiv .plot"); if (!plot) return;
+  const W = 600, RH = 46, X0 = 130, X1 = W - 70, H = D.rows.length * RH + 34, x = (v) => X0 + v * (X1 - X0);
+  const top = Math.max(...D.rows.flatMap((r) => r.hist));
+  const svg = D.rows.map((r, i) => {
+    const y = (i + 1) * RH, gen = r.key === "G";
+    const pts = r.hist.map((d, b) => { const yy = (y - 4 - d / top * (RH - 10)).toFixed(1); return `${x(b * D.bin).toFixed(1)},${yy} ${x((b + 1) * D.bin).toFixed(1)},${yy}`; }).join(" ");
+    return `<g class="drow${gen ? " gen" : ""}"><polygon class="dfill" points="${x(0)},${y - 4} ${pts} ${x(1)},${y - 4}"/><polyline class="dline" points="${x(0)},${y - 4} ${pts} ${x(1)},${y - 4}"/>` +
+      `<line class="dbar" x1="${x(r.p10)}" x2="${x(r.p90)}" y1="${y}" y2="${y}"/><circle class="ddot" cx="${x(r.median)}" cy="${y}" r="4"/>` +
+      `<text class="dlab" x="${X0 - 10}" y="${y - 12}" text-anchor="end">${esc(r.label)}</text><text class="dsub" x="${X0 - 10}" y="${y + 2}" text-anchor="end">median ${r.median.toFixed(2)}</text>` +
+      `<text class="dpat" x="${X1 + 35}" y="${y - 2}" text-anchor="middle">${r.patterns}</text></g>`;
+  }).join("");
+  const ax = [0, 0.25, 0.5, 0.75, 1].map((v) => `<line class="dgrid" x1="${x(v)}" x2="${x(v)}" y1="8" y2="${H - 26}"/><text class="dtick" x="${x(v)}" y="${H - 12}" text-anchor="middle">${v}</text>`).join("");
+  plot.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pairwise functional distance per set of arms">${ax}${svg}` +
+    `<text class="dtick" x="${X1 + 35}" y="14" text-anchor="middle">axis patterns</text><text class="dtick" x="${(X0 + X1) / 2}" y="${H}" text-anchor="middle">functional distance</text></svg>`;
 }
 results().catch((e) => console.warn("results", e));

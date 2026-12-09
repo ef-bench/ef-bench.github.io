@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Embodiment Foundry</title>
-<meta name="description" content="Procedurally generated robot arms, demonstrations and held-out-robot benchmarks for cross-embodiment learning.">
+<meta name="description" content="Generated robot arms, certified by a feasibility filter, with demonstrations on every arm and held-out arms to benchmark cross-embodiment transfer.">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23e8743b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
 <body>
 <nav class="nav" aria-label="Sections">
   <a href="#top" class="nav-home" aria-label="Top">●</a>
-  <a href="#pipeline">Pipeline</a><a href="#sims">Simulators</a><a href="#gallery">Arms</a><a href="#data">Data</a><a href="#browser">3D</a><a href="#results">Results</a>
+  <a href="#pipeline">Pipeline</a><a href="#sims">Simulators</a><a href="#gallery">Arms</a><a href="#data">Data</a><a href="#browser">3D</a><a href="#results">Results</a><a href="#next">Next</a>
   <button id="themeBtn" class="nav-theme" type="button" aria-label="Switch light and dark theme" title="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.3A6 6 0 0 1 13.3 3.1C12.9 3 12.5 3 12 3z"/></svg></button>
 </nav>
 
@@ -38,7 +38,7 @@
   <div class="hero-text">
     <h1>Embodiment Foundry</h1>
     <p class="subtitle">Generating Robot Arms to Benchmark Cross-Embodiment Transfer</p>
-    <p class="claim">We generate new 4–7 DoF robot arms, collect demonstrations on each, replay them in two more simulators, and <span class="hl">test policies on arms they have never seen.</span></p>
+    <p class="claim">We generate new 4–7 DoF robot arms, certify each one, collect demonstrations on every arm, and <span class="hl">test policies on arms they have never seen.</span></p>
     <p class="authors"><a href="https://jaywu109.github.io/">Dai-Jie Wu</a> · <span>Kuan-Yu Chien</span> · <a href="https://kennethmarino.com/">Kenneth Marino</a><br>SPARK Lab, University of Utah</p>
     <div class="links"><a class="off" href="#">Paper (soon)</a><a class="off" href="#">Code (soon)</a><a class="off" href="#">Data (soon)</a></div>
   </div>
@@ -54,14 +54,14 @@
       <div><b>254</b><span>arms</span></div>
       <div><b>107</b><span>generated</span></div>
       <div><b>4–7</b><span>DoF</span></div>
-      <div><b>25k</b><span>demonstrations</span></div>
+      <div><b>25,350</b><span>demonstrations</span></div>
       <div><b>3</b><span>simulators</span></div>
     </div>
     <ol class="steps">
-      <li><b>Generate.</b> New arms with new kinematics, grippers and visual skins. 107 are new designs sampled from a kinematic design space, 70 are variants of real arms and 77 are real arms.</li>
+      <li><b>Generate.</b> New arms with new kinematics, grippers and visual skins. 107 are generated from a kinematic design space, 70 are edited from real arms and 77 are real arms.</li>
       <li><b>Certify.</b> A five-layer filter rejects arms that could not work. Only surviving arms collect data.</li>
-      <li><b>Collect &amp; benchmark.</b> Scripted programs collect demonstrations on every arm in MuJoCo. Sampled demonstrations replayed in Isaac Sim and Genesis still succeed. Held-out arms form the test set.</li>
-      <li><b>Analyze.</b> We train policies on one arm or on the pool and measure how well they control arms they never saw.</li>
+      <li><b>Collect &amp; benchmark.</b> Scripted programs collect demonstrations on every arm in MuJoCo, through one end-effector command shared by all arms. Held-out arms form the test set. The arms also run in Genesis and Isaac Sim.</li>
+      <li><b>Analyze.</b> We test a VLA policy trained on other arms and a zero-shot VLM policy on arms they never saw.</li>
     </ol>
   </div>
 </section>
@@ -96,14 +96,14 @@
           <g class="gate" transform="translate(-2 0)"><path d="M90 52h12M96 52V34l9-6l5 6M106 37h8M106 37v5M114 37v5"/><circle cx="96" cy="44" r="2.2"/><circle cx="96" cy="34" r="2.2"/><circle cx="105" cy="28" r="2.2"/></g>
           <g class="tiny sm"><text x="38" y="61" text-anchor="middle">4 DoF</text><text x="69" y="61" text-anchor="middle">7 DoF</text><text x="101" y="61" text-anchor="middle">6 DoF</text></g>
         </svg>
-        <p>New chains are sampled from these ranges, 4 to 7 DoF. Real arms also enter as variants.</p><span class="p6n">107 new designs<br>70 variants<br>77 real arms</span></li>
+        <p>New chains are sampled from these ranges, 4 to 7 DoF. Real arms are also edited.</p><span class="p6n">107 generated<br>70 edited<br>77 real arms</span></li>
       <li class="cert"><h3><b>3</b> Certify</h3>
         <ul class="gates">
           <li><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M15 21h18"/><rect class="fillink" x="5" y="14" width="10" height="14" rx="2.5"/><rect class="fillink" x="33" y="14" width="10" height="14" rx="2.5"/><path class="bad dash thin2" d="M1 21h46"/><path class="bad thin2" d="M4.5 9a6 4 0 0 1 11 0M15.5 9l-2.8-.4M15.5 9l.6-2.7M32.5 9a6 4 0 0 1 11 0M43.5 9l-2.8-.4M43.5 9l.6-2.7"/></svg><span><b>L1 Kinematics</b>Two joints share one axis, so a direction of motion is lost</span></li>
-          <li><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M4 32h16M12 32V9l18 4L8 25"/><circle cx="12" cy="9" r="2"/><circle cx="30" cy="13" r="2"/><circle class="badfill" cx="12" cy="22" r="4"/><path class="bad thin" d="M12 14.5v-1.5M5 22H3.5M19 22h1.5M7 16.5l-1-1M17 16.5l1-1"/></svg><span><b>L2 Mount &amp; home</b>Links collide in most poses</span></li>
+          <li><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M4 32h16M12 32V9l18 4L8 25"/><circle cx="12" cy="9" r="2"/><circle cx="30" cy="13" r="2"/><circle class="badfill" cx="12" cy="22" r="4"/><path class="bad thin" d="M12 14.5v-1.5M5 22H3.5M19 22h1.5M7 16.5l-1-1M17 16.5l1-1"/></svg><span><b>L2 Self-collision</b>Links collide in most poses</span></li>
           <li><svg viewBox="0 0 48 34" aria-hidden="true"><path class="thin dash" d="M24 32A14 14 0 0 0 10 18"/><path d="M2 32h14M8 32v-6l8-5"/><circle cx="8" cy="26" r="1.8"/><circle class="fillink" cx="19" cy="29" r="2"/><circle class="badfill" cx="29" cy="29" r="2"/><circle class="badfill" cx="37" cy="29" r="2"/><circle class="badfill" cx="45" cy="29" r="2"/><circle class="badfill" cx="33" cy="21" r="2"/><circle class="badfill" cx="41" cy="21" r="2"/></svg><span><b>L3 Reach</b>Too few tabletop grasp poses reachable</span></li>
-          <li><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M2 32h14M9 32V18l22 3M31 21v4"/><rect class="fillink" x="25" y="25" width="12" height="8" rx="1.5"/><circle class="badfill" cx="9" cy="18" r="3.6"/><path class="bad thin" d="M2 12a9 9 0 0 1 14 0M14 9l2 3-3.5 .5"/></svg><span><b>L4 Actuators</b>Torque over the motor limit</span></li>
-          <li><svg viewBox="0 0 48 34" aria-hidden="true"><path class="thin" d="M6 16V3M3 6l3-3 3 3"/><path d="M14 4h20M18 4v10M30 4v10"/><rect class="badfill" x="19" y="24" width="10" height="9" rx="2"/><path class="bad thin" d="M42 12v16M39 25l3 3 3-3M21 18v3M27 18v3"/></svg><span><b>L5 Grasp in sim</b>Object slips at lift</span></li>
+          <li><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M2 32h14M9 32V18l22 3M31 21v4"/><rect class="fillink" x="25" y="25" width="12" height="8" rx="1.5"/><circle class="badfill" cx="9" cy="18" r="3.6"/><path class="bad thin" d="M2 12a9 9 0 0 1 14 0M14 9l2 3-3.5 .5"/></svg><span><b>L4 Actuation</b>Torque over the motor limit</span></li>
+          <li><svg viewBox="0 0 48 34" aria-hidden="true"><path class="thin" d="M6 16V3M3 6l3-3 3 3"/><path d="M14 4h20M18 4v10M30 4v10"/><rect class="badfill" x="19" y="24" width="10" height="9" rx="2"/><path class="bad thin" d="M42 12v16M39 25l3 3 3-3M21 18v3M27 18v3"/></svg><span><b>L5 Grasp</b>Object slips at lift</span></li>
         </ul>
         <span class="p6n">One failed layer drops the arm · examples below</span></li>
       <li><h3><b>4</b> Collect</h3>
@@ -113,23 +113,23 @@
           <path class="thin" d="M64 50h54"/><rect x="68" y="18" width="30" height="32" rx="2"/><path class="thin" d="M68 34h30"/><rect class="fillcard" x="78" y="22" width="26" height="9" rx="1.5"/><path d="M104 24.5v4"/><path class="thin" d="M108 26.5h9M114 23.5l3 3-3 3"/>
           <g class="tiny sm"><text x="30" y="61" text-anchor="middle">pick &amp; place</text><text x="91" y="61" text-anchor="middle">open drawer</text></g>
         </svg>
-        <p>Scripted programs run pick-and-place and open-drawer on every arm. Samples replay in Isaac Sim and Genesis.</p><span class="p6n">25k demonstrations · 3 simulators</span></li>
+        <p>Scripted programs run pick and place and open drawer on every arm. Every arm takes the same command: an 8-D end-effector pose at 10 Hz, tracked by its own controller.</p><span class="p6n">25,350 demonstrations · 3 simulators</span></li>
       <li><h3><b>5</b> Benchmark</h3>
         <svg viewBox="0 0 120 54" aria-hidden="true"><rect class="fillgate" x="4" y="14" width="88" height="14" rx="3"/><rect class="fillacc" x="94" y="14" width="22" height="14" rx="3"/><g class="tiny"><text x="4" y="42">train</text><text x="116" y="42" text-anchor="end">held out</text></g></svg>
         <p>Held-out arms fall in six groups, from a new product line to an unseen gripper.</p><span class="p6n">199 train · 47 held out</span></li>
       <li><h3><b>6</b> Analyze</h3>
         <svg viewBox="0 0 120 54" aria-hidden="true"><rect x="2" y="14" width="44" height="24" rx="5"/><g class="tiny"><text x="24" y="30" text-anchor="middle">policy</text></g><path class="thin" d="M50 26h18M62 21l6 5-6 5"/><g transform="translate(74 0)" class="dash"><path d="M4 46h22M15 46V29l13-12 7 10"/><circle cx="15" cy="29" r="2.6"/><circle cx="28" cy="17" r="2.6"/><path class="thin" d="M33 30l-3 5M38 28l2 5"/></g></svg>
-        <p>Train on one arm or on the pool. Test on held-out arms. A Gemini agent gives a second reference.</p><span class="p6n">Policy and agent results below</span></li>
+        <p>A VLA policy trained on the training arms and a zero-shot VLM policy run on the held-out arms.</p><span class="p6n">Results below</span></li>
     </ol>
     <p class="note">Schematic icons. In red: the failure each filter layer catches.</p>
     <h3 class="fxh">Arms the filter rejects</h3>
-    <p class="fxlead">One arm per layer, run through the filter's own code. Four were broken on purpose. The L3 arm is a real generator output. Click a card for the video or image and the numbers.</p>
+    <p class="fxlead">One arm per layer, run through the filter's own code, each next to a healthy arm that passes. Four were broken on purpose. The L3 arm is a real generator output. Click a card for the video or image and the numbers.</p>
     <ul class="fxcards">
       <li><button type="button" class="fxc" data-fx="L1" aria-label="Open the L1 failing arm"><span class="fxt"><img src="media/filter/L1_t.jpg" alt="" loading="lazy" width="480" height="333"><i class="fxv" aria-hidden="true">&#9654;</i></span><b>L1 Kinematics</b><span class="fxw">Joint 3 moved onto joint 2's axis</span></button></li>
-      <li><button type="button" class="fxc" data-fx="L2" aria-label="Open the L2 failing arm"><span class="fxt"><img src="media/filter/L2_t.jpg" alt="" loading="lazy" width="480" height="333"><i class="fxv" aria-hidden="true">&#9654;</i></span><b>L2 Mount &amp; home</b><span class="fxw">Added wrist joint collides in 94% of poses</span></button></li>
+      <li><button type="button" class="fxc" data-fx="L2" aria-label="Open the L2 failing arm"><span class="fxt"><img src="media/filter/L2_t.jpg" alt="" loading="lazy" width="480" height="333"><i class="fxv" aria-hidden="true">&#9654;</i></span><b>L2 Self-collision</b><span class="fxw">Added wrist joint collides in 94% of poses</span></button></li>
       <li><button type="button" class="fxc" data-fx="L3" aria-label="Open the L3 failing arm"><span class="fxt"><img src="media/filter/L3_t.jpg" alt="" loading="lazy" width="480" height="333"></span><b>L3 Reach</b><span class="fxw">UR5e with a wrist joint locked: 2% of grasp poses</span></button></li>
-      <li><button type="button" class="fxc" data-fx="L4" aria-label="Open the L4 failing arm"><span class="fxt"><img src="media/filter/L4_t.jpg" alt="" loading="lazy" width="480" height="333"><i class="fxv" aria-hidden="true">&#9654;</i></span><b>L4 Actuators</b><span class="fxw">Motors at 5%: the hand ends 1 m off its path</span></button></li>
-      <li><button type="button" class="fxc" data-fx="L5" aria-label="Open the L5 failing arm"><span class="fxt"><img src="media/filter/L5_t.jpg" alt="" loading="lazy" width="480" height="333"><i class="fxv" aria-hidden="true">&#9654;</i></span><b>L5 Grasp in sim</b><span class="fxw">Grip cut to 1 N: the box stays on the table</span></button></li>
+      <li><button type="button" class="fxc" data-fx="L4" aria-label="Open the L4 failing arm"><span class="fxt"><img src="media/filter/L4_t.jpg" alt="" loading="lazy" width="480" height="333"><i class="fxv" aria-hidden="true">&#9654;</i></span><b>L4 Actuation</b><span class="fxw">Motors at 5%: the hand ends 1 m off its path</span></button></li>
+      <li><button type="button" class="fxc" data-fx="L5" aria-label="Open the L5 failing arm"><span class="fxt"><img src="media/filter/L5_t.jpg" alt="" loading="lazy" width="480" height="333"><i class="fxv" aria-hidden="true">&#9654;</i></span><b>L5 Grasp</b><span class="fxw">Grip cut to 1 N: the box stays on the table</span></button></li>
     </ul>
   </div>
 </section>
@@ -137,7 +137,7 @@
 <section class="sec band reveal" id="sims">
   <div class="wrap">
     <h2>Same episode, three simulators, four renderers</h2>
-    <p class="lead">We replay a sample of the MuJoCo demonstrations, 5 per arm, in Isaac Sim and Genesis, each with its own physics. Almost all still succeed. Below: one arm of each tier, the same camera and the same recorded episode in all three simulators. The MuJoCo replay is also rendered offline in Blender Cycles, the renderer behind the gallery and the data wall.</p>
+    <p class="lead">We replay a sample of the MuJoCo demonstrations, 5 per arm, in Isaac Sim and Genesis, each with its own physics. Almost all still succeed. Below: a real, an edited and a generated arm, the same camera and the same recorded episode in all three simulators. The MuJoCo replay is also rendered offline in Blender Cycles, the renderer behind the gallery and the data wall.</p>
     <div class="stats xstats"><div><b>3</b><span>simulators</span></div><div><b>1,249</b><span>episodes replayed, 250 arms</span></div><div><b>99.9%</b><span>succeed in Genesis</span></div><div><b>99.4%</b><span>succeed in Isaac Sim</span></div></div>
     <div class="filters">
       <div class="chipset one" id="simTab" role="group" aria-label="Arm tier"></div>
@@ -147,21 +147,27 @@
       <video muted loop playsinline preload="none" data-src="" data-poster="" aria-label="The same episode replayed in MuJoCo, Isaac Sim and Genesis, and rendered in Blender Cycles"></video>
       <figcaption id="simCap">Top: MuJoCo 4.0.1 with its Filament renderer, and the same MuJoCo replay rendered in Blender Cycles. Bottom: Isaac Sim 5.1 (RTX path tracing) and Genesis 1.4.5 (LuisaRender path tracing). Each simulator runs its own physics and draws with its own renderer, so the looks differ.</figcaption>
     </figure>
-    <p class="note">Joint targets recorded in MuJoCo are sent to each simulator's own controller and contact physics. Success means the task succeeds in that simulator. Negative control: the same replay with the gripper force capped succeeds in 1.4% (Genesis) and 1.4% (Isaac Sim) of episodes. The replay is open loop, so it shows that arms and demonstrations port, not that policies transfer between simulators.</p>
+    <p class="note">Joint targets recorded in MuJoCo are sent to each simulator's own controller and contact physics. Success means the task succeeds in that simulator. Negative control: the same replay with the gripper force capped succeeds in 1.4% (Genesis) and 1.4% (Isaac Sim) of episodes. The replay is open loop. The policy rows below test closed-loop control in each simulator.</p>
+    <table class="xpol"><tr><th>Success</th><th>MuJoCo</th><th>Genesis</th><th>Isaac Sim</th></tr><tr><td>Replayed demonstrations (1,249)</td><td>–</td><td>99.9%</td><td>99.4%</td></tr><tr><td>Pick-and-place policy, 270 episodes</td><td>96%</td><td>93%</td><td>96%</td></tr><tr><td>Drawer policy, 270 episodes</td><td>98%</td><td>85%</td><td>89%</td></tr></table>
+    <p class="note">The policies are trained only on MuJoCo demonstrations and run unchanged in the other two simulators, on the 27 held-out arms outside the one-change group.</p>
   </div>
 </section>
 
 <section class="sec reveal" id="gallery">
   <div class="wrap">
     <h2>The arm gallery</h2>
-    <p class="lead">Generated arms, variants of real arms and real arms, all in the same room. Filter, then click an arm.</p>
+    <p class="lead">Generated arms, arms edited from real arms, and real arms, all in the same room. Filter, then click an arm.</p>
+    <div class="fig1"><figure><img loading="lazy" width="384" height="384" src="media/fig1/arx_l5.jpg" alt="ARX L5"><figcaption>ARX L5</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/yam.jpg" alt="I2RT YAM"><figcaption>I2RT YAM</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rizon4.jpg" alt="Flexiv Rizon 4"><figcaption>Flexiv Rizon 4</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/ur5e.jpg" alt="Universal Robots UR5e"><figcaption>Universal Robots UR5e</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/sawyer.jpg" alt="Rethink Sawyer"><figcaption>Rethink Sawyer</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/arx_l5_v006.jpg" alt="Edited ARX L5"><figcaption>Edited ARX L5</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/yam_v004.jpg" alt="Edited I2RT YAM"><figcaption>Edited I2RT YAM</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rizon4_v009.jpg" alt="Edited Flexiv Rizon 4"><figcaption>Edited Flexiv Rizon 4</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/ur5e_sf_grip.jpg" alt="Edited Universal Robots UR5e"><figcaption>Edited Universal Robots UR5e</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/sawyer_v006.jpg" alt="Edited Rethink Sawyer"><figcaption>Edited Rethink Sawyer</figcaption></figure></div>
+    <p class="note fig1n">Top: real arms. Below each: an arm edited from it, in the same pose and scale.</p>
+    <div class="fig1"><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs01013_printed.jpg" alt="Generated #01013"><figcaption>Generated #01013</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00688_skeletal.jpg" alt="Generated #00688"><figcaption>Generated #00688</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs02198_printed.jpg" alt="Generated #02198"><figcaption>Generated #02198</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00314_tubular.jpg" alt="Generated #00314"><figcaption>Generated #00314</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00836_padded.jpg" alt="Generated #00836"><figcaption>Generated #00836</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00347_heavy.jpg" alt="Generated #00347"><figcaption>Generated #00347</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00899_carbon.jpg" alt="Generated #00899"><figcaption>Generated #00899</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00499_heavy.jpg" alt="Generated #00499"><figcaption>Generated #00499</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00765_printed.jpg" alt="Generated #00765"><figcaption>Generated #00765</figcaption></figure><figure><img loading="lazy" width="384" height="384" src="media/fig1/rs00398_cobot.jpg" alt="Generated #00398"><figcaption>Generated #00398</figcaption></figure></div>
+    <p class="note fig1n">Generated arms, sampled from the design space.</p>
     <div class="turn">
       <figure><video muted loop playsinline preload="none" data-src="media/turntable/real_1280.mp4" data-poster="media/turntable/real_poster.jpg" aria-label="A real arm turning on its base"></video><figcaption>A real arm</figcaption></figure>
       <figure><video muted loop playsinline preload="none" data-src="media/turntable/gen_1280.mp4" data-poster="media/turntable/gen_poster.jpg" aria-label="A generated arm turning on its base"></video><figcaption>A generated arm</figcaption></figure>
     </div>
     <div class="filters" id="galFilters">
       <div class="chipset" data-key="kind" aria-label="Source">
-        <button type="button" data-v="real">Real</button><button type="button" data-v="variant">Variant</button><button type="button" data-v="generated">Generated</button>
+        <button type="button" data-v="real">Real</button><button type="button" data-v="variant">Edited</button><button type="button" data-v="generated">Generated</button>
       </div>
       <div class="chipset" data-key="dof" aria-label="Degrees of freedom">
         <button type="button" data-v="4">4 DoF</button><button type="button" data-v="5">5 DoF</button><button type="button" data-v="6">6 DoF</button><button type="button" data-v="7">7 DoF</button>
@@ -176,7 +182,7 @@
 <section class="sec reveal" id="data">
   <div class="wrap">
     <h2>Data wall</h2>
-    <p class="lead">Generated arms (Tier C), variants of real arms (Tier B) and real arms (Tier A). These are the demonstrations the scripted programs collected, replayed in simulation.</p>
+    <p class="lead">Generated, edited and real arms. These are the demonstrations the scripted programs collected, replayed in simulation.</p>
     <div class="filters">
       <div class="chipset one" id="wallTask" aria-label="Task"><button type="button" data-v="t1" class="on">Pick &amp; place</button><button type="button" data-v="t2">Open drawer</button></div>
       <div class="chipset one" id="wallCam" aria-label="Camera"><button type="button" data-v="tp3" class="on">Third person</button><button type="button" data-v="wrist">Wrist</button></div>
@@ -203,12 +209,27 @@
 <section class="sec reveal" id="results">
   <div class="wrap">
     <h2>Preliminary results</h2>
-    <p class="lead">We test on 47 arms kept out of training, in six groups, with 10 episodes per arm. An episode counts as a success only if the task is done without unwanted contact, such as the arm hitting the table or touching another cylinder.</p>
+    <p class="lead">We test on 47 arms kept out of training, in six groups, with 10 test instances per arm and task. An episode counts as a success only if the task is done, the arm never collides with itself and it never presses more than 2 mm into the scene.</p>
+
+    <h3 class="res-h3">Are generated arms feasible?</h3>
+    <p class="hold-lead">The filter must reject arms that cannot work and keep arms that can. We test both directions with arms whose answer we know.</p>
+    <div class="res-tbl fctl"><table>
+      <tr><th></th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>All</th></tr>
+      <tr><td>Broken arms stopped at their layer</td><td>4/4</td><td>2/2</td><td>2/2</td><td>3/3</td><td>8/8</td><td><b>19/19</b></td></tr>
+      <tr><td>Real arms rejected</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td><b>1/77</b></td></tr>
+    </table></div>
+    <p class="res-note">The 19 broken arms were broken on purpose, for example with a joint moved onto its neighbour's axis or with weakened motors. The one real arm rejected, the Koch, still completes both tasks. So the filter errs toward dropping usable arms, not toward keeping broken ones.</p>
+
+    <h3 class="res-h3">Do generated arms add variety?</h3>
+    <p class="hold-lead">We compare 107 generated arms with 107 arms made by scaling the links of one template, a UR5e or a Panda, by 0.7 to 1.3. The functional distance between two arms is one minus the overlap of where their grippers can go and from which directions.</p>
+    <figure class="chart divc" id="chDiv"><figcaption><b>Pairwise functional distance</b><span>Between all pairs of arms in a set. Dot: median. Bar: 10th to 90th percentile.</span></figcaption><div class="plot"></div></figure>
+    <p class="res-note">Generated arms are further apart than scaled copies, and further apart than real arms. They also use 39 joint-axis patterns, while scaling keeps its template's one pattern.</p>
+
 
     <h3 class="res-h3">Success on held-out arms</h3>
     <div class="res-who">
-      <div><i class="sw sw-policy"></i><b>Pool policy</b><span>π0.5 fine-tuned on demonstrations from 199 training arms, one policy per task. Never sees the held-out arms.</span></div>
-      <div><i class="sw sw-agent"></i><b>Gemini agent</b><span>Zero-shot, set up as in <a href="https://research.nvidia.com/labs/srl/projects/astranomy/" target="_blank" rel="noopener">Astranomy</a>. Gets camera images, the arm's gripper and camera geometry, and outputs end-effector poses.</span></div>
+      <div><i class="sw sw-policy"></i><b>VLA policy</b><span>π0.5 fine-tuned per task on demonstrations from 199 training arms. Predicts end-effector action chunks from third-person and wrist images. Never sees the held-out arms.</span></div>
+      <div><i class="sw sw-agent"></i><b>VLM policy</b><span>gemini-4-hydrogen, zero-shot, sees no demonstrations. From the same images, the end-effector state and an arm description, it returns a few end-effector targets per call. The harness is adapted from the RoboLab code base.</span></div>
     </div>
     <div class="res-grid">
       <figure class="chart" id="chPick"><figcaption><b>Pick and place</b><span>Success rate per group</span></figcaption><div class="plot"></div></figure>
@@ -220,40 +241,44 @@
     <h3 class="res-h3">How we chose the held-out arms</h3>
     <p class="hold-lead">Each group asks a different question. Any arm that would give the answer away is also left out of training.</p>
     <div class="hold">
-      <div><b><i>P1</i>Unseen product line</b><p><em>Held out:</em> all 6 ABB and Stäubli arms.</p><p><em>Why:</em> a robot from a maker the pool has never seen.</p><details class="hold-arms" data-g="P1"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
-      <div><b><i>P2</i>Variant of a training arm</b><p><em>Held out:</em> 6 generated variants whose real parent is in training.</p><p><em>Why:</em> is a generated variant close enough to its parent to benefit?</p><details class="hold-arms" data-g="P2"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
-      <div><b><i>P3</i>Unseen generated style</b><p><em>Held out:</em> all 7 arms of the "medical" style.</p><p><em>Why:</em> does generated variety carry over to a style never seen?</p><details class="hold-arms" data-g="P3"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
-      <div><b><i>P4</i>One factor changed</b><p><em>Held out:</em> 20 copies of 6 training arms, 17 with one change: colour, gripper, DoF or links. 3 DoF or link copies also carry a different gripper.</p><p><em>Why:</em> a drop points to the one factor that changed.</p><details class="hold-arms" data-g="P4"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
-      <div><b><i>P5</i>Unseen family member</b><p><em>Held out:</em> 5 real arms whose siblings, in other sizes, are in training.</p><p><em>Why:</em> a smaller step than a new maker.</p><details class="hold-arms" data-g="P5"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
-      <div><b><i>P6</i>Unseen gripper</b><p><em>Held out:</em> 3 arms of training families, fitted with a gripper no training arm has.</p><p><em>Why:</em> a new gripper on a familiar arm.</p><details class="hold-arms" data-g="P6"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P1</i>New maker</b><p><em>Held out:</em> all 6 ABB and Stäubli arms.</p><p><em>Why:</em> a robot from a maker the pool has never seen.</p><details class="hold-arms" data-g="P1"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P2</i>Edited arm</b><p><em>Held out:</em> 6 edited arms whose parent, the real arm they were edited from, stays in training.</p><p><em>Why:</em> is an edited arm close enough to its parent to benefit?</p><details class="hold-arms" data-g="P2"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P3</i>New style</b><p><em>Held out:</em> all 7 arms of the "medical" style.</p><p><em>Why:</em> does generated variety carry over to a style never seen?</p><details class="hold-arms" data-g="P3"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P4</i>One change</b><p><em>Held out:</em> 20 copies of 6 training arms, 17 with one change: colour, gripper, DoF or links. 3 DoF or link copies also carry a different gripper.</p><p><em>Why:</em> a drop points to the one factor that changed.</p><details class="hold-arms" data-g="P4"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P5</i>New sibling</b><p><em>Held out:</em> 5 real arms whose product line is in training, such as a Doosan M1013 while five other Doosan arms train.</p><p><em>Why:</em> a smaller step than a new maker.</p><details class="hold-arms" data-g="P5"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
+      <div><b><i>P6</i>New gripper</b><p><em>Held out:</em> 3 arms whose gripper no training arm has.</p><p><em>Why:</em> a new gripper on a familiar arm.</p><details class="hold-arms" data-g="P6"><summary>Show the arms</summary><div class="hold-grid"></div></details></div>
     </div>
-
-    <h3 class="res-h3">Training on the pool beats training on the arm itself</h3>
-    <div class="own" id="ownArm"></div>
 
     <h3 class="res-h3">What we read from it so far</h3>
     <ul class="findings" id="resFind">
-      <li><b>The pool policy controls arms it has never seen.</b> It succeeds in <span data-k="pol_all"></span> of held-out pick-and-place episodes. On 11 of its own training arms it succeeds in <span data-k="pol_seen"></span>.</li>
-      <li><b>The drawer policy also controls arms it has never seen.</b> It succeeds in <span data-k="pol_dr"></span> of held-out drawer episodes, on the same arms and seeds as pick and place. On 11 of its own training arms it succeeds in <span data-k="pol_dr_seen"></span>.</li>
-      <li><b>Pool training helps more than arm-specific data.</b> A policy trained only on the ABB IRB 120's own demonstrations succeeds 30% of the time. The pool policy, which never saw that arm, succeeds 90% of the time. This mixes two effects: more arm variety and more data.</li>
-      <li><b>One-factor edits of a training arm are the hardest group for both.</b> The pool policy succeeds in <span data-k="pol_p4"></span> of episodes there, the agent in <span data-k="ag_p4"></span>. The policy's worst arms are two Lite 6 edits that also carry a different gripper: changed DoF 0%, changed link layout 30%. Its failures there are mostly dropped objects and missed grasps, not collisions.</li>
-      <li><b>The zero-shot agent fails mostly through contact.</b> In pick and place, <span data-k="ag_contact"></span> of its failed episodes hit the table or touch another cylinder. It does better on the drawer, at <span data-k="ag_dr"></span>.</li>
+      <li><b>The VLA policy controls unseen arms nearly as well as its training arms.</b> It succeeds in <span data-k="pol_all"></span> of held-out pick-and-place episodes and <span data-k="pol_dr"></span> of drawer episodes. On 11 of its training arms it succeeds in <span data-k="pol_seen"></span> and <span data-k="pol_dr_seen"></span>. New makers, styles, edits and grippers barely lower the score. Only the one-change arms do.</li>
+      <li><b>The VLM policy controls unseen arms without any robot data, but less reliably.</b> It succeeds in <span data-k="ag_all"></span> of pick-and-place episodes and <span data-k="ag_dr"></span> of drawer episodes.</li>
+      <li><b>The VLM policy knows what the task needs, but not how much space its arm takes up.</b> It opens the drawer in 95% of drawer episodes, but about a quarter of these fail because the arm hits itself or presses into the scene. Most of its pick-and-place failures are collisions too.</li>
+      <li><b>The two policies move differently.</b> The VLM policy moves in large jumps, position steps of 9 cm or more in over half of its pick-and-place episodes, and those episodes succeed about half as often. It tries again after every missed grasp, while π0.5 almost never closes the jaw a second time. It costs about 540k tokens per successful pick-and-place episode.</li>
+      <li><b>One-change arms are the hardest group for both policies.</b> The VLA policy succeeds in <span data-k="pol_p4"></span> of pick-and-place episodes there, the VLM policy in <span data-k="ag_p4"></span>, although by functional distance these arms are the closest to training. The clearest case is the Lite 6 with changed DoF or links and a jaw its parent lacks. π0.5 succeeds in 0 and 3 of 10 episodes and closes the jaw about 11 mm too high. We hypothesize that the end-effector command is the cause: it says where the end effector goes, not where the fingertips are.</li>
+      <li><b>The two policies fail on different arms.</b> On 7 of the 8 arms where the VLM policy nearly always fails, π0.5 mostly succeeds.</li>
     </ul>
-    <p class="res-note">Preliminary: one training run per task, one seed set. More held-out analyses follow.</p>
+    <p class="res-note">Preliminary: one training run per task, one set of test instances.</p>
   </div>
 </section>
 
-<section class="sec reveal" id="bibtex">
+<section class="sec band reveal" id="next">
   <div class="wrap">
-    <h2>BibTeX</h2>
-    <pre class="bib">@inproceedings{TODO_key,
-  title     = {Embodiment Foundry: TODO subtitle},
-  author    = {Wu, Dai-Jie and Chien, Kuan-Yu and Marino, Kenneth},
-  booktitle = {TODO venue},
-  year      = {2026}
-}</pre>
+    <h2>Next: Stage 2</h2>
+    <p class="lead">On the tasks we test so far, transfer to a new arm needs no special method. Stage 2 asks where transfer breaks, on which tasks and arms, and what data, models and action interfaces it needs.</p>
+    <h3 class="res-h3">A first data point: other arms' data beats the arm's own</h3>
+    <div class="own" id="ownArm"></div>
+    <p class="res-note">This mixes two effects: more arm variety and more data. Stage 2 separates them at a fixed number of episodes.</p>
+    <ul class="findings plan2">
+      <li><b>Harder tasks.</b> Contact-rich and long-horizon tasks, and tasks where each arm must use a different kinematic strategy. Does transfer hold?</li>
+      <li><b>Data recipe.</b> The smallest training set that transfers as well as all 199 training arms: how many demonstrations, how many arms, and which variations. At a fixed number of episodes, vary how many arms share them and how those arms differ.</li>
+      <li><b>Grippers.</b> The clearest failures involve a jaw the parent arm lacks. Vary parallel-jaw grippers more widely to find which changes break transfer.</li>
+      <li><b>Beyond the end-effector command.</b> A policy that outputs joint commands, with an action size that differs with each arm's DoF. Does it still transfer to unseen arms?</li>
+      <li><b>Other models.</b> Other VLAs and foundation models, such as world action models, on the same arms and interface.</li>
+    </ul>
   </div>
 </section>
+
 </main>
 
 <footer class="foot"><div class="wrap">SPARK Lab, University of Utah<br>Website design inspired by <a href="https://eigendexplore.github.io/" target="_blank" rel="noopener">eigendexplore.github.io</a></div></footer>
